@@ -1,6 +1,0 @@
-com/acme/insurance/premiumbatch/api/PremiumBatchGoldenMasterTest.class
-com/acme/insurance/premiumbatch/calc/PicTest.class
-com/acme/insurance/premiumbatch/api/ContractSupport.class
-com/acme/insurance/premiumbatch/report/PremiumReportTest.class
-com/acme/insurance/premiumbatch/api/PremiumBatchInsertErrorTest.class
-com/acme/insurance/premiumbatch/calc/PremiumCalculatorTest.class
