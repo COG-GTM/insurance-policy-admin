@@ -1,0 +1,15 @@
+{
+  "runId": "PREMBAT-20261130-190000",
+  "runDate": "2026-11-30",
+  "status": "COMPLETED",
+  "returnCode": 0,
+  "policiesRead": 3,
+  "policiesUpdated": 3,
+  "policiesError": 0,
+  "totalFinalPremium": 3231.75,
+  "results": [
+    {"policyNumber": "POL-00000001", "policyType": "HOM", "basePremium": 1200.00, "territoryFactor": 1.0000, "classFactor": 1.0000, "experienceMod": 1.0000, "taxAmount": 42.00, "surcharge": 25.00, "finalPremium": 1267.00},
+    {"policyNumber": "POL-00000002", "policyType": "AUT", "basePremium": 850.00, "territoryFactor": 1.0000, "classFactor": 1.0000, "experienceMod": 1.0000, "taxAmount": 29.75, "surcharge": 25.00, "finalPremium": 904.75},
+    {"policyNumber": "POL-00000003", "policyType": "CGL", "basePremium": 1000.00, "territoryFactor": 1.0000, "classFactor": 1.0000, "experienceMod": 1.0000, "taxAmount": 35.00, "surcharge": 25.00, "finalPremium": 1060.00}
+  ]
+}
