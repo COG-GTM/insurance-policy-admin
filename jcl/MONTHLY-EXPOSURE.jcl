@@ -9,6 +9,8 @@
 //* Date:     1999-03-01
 //* Modified: 2008-07-01 - Added catastrophe zone data
 //*           2015-01-15 - Added cyber exposure fields
+//*           2026-11-30 - STEP020 FTP replaced by SFTP with a
+//*                        dedicated Actuarial account
 //*
 //* Extracts monthly exposure data for actuarial analysis.
 //* Output is consumed by SAS programs for loss reserving
@@ -19,6 +21,11 @@
 //*
 //JOBLIB   DD DSN=ACME.PAS.LOADLIB,DISP=SHR
 //         DD DSN=DB2.V12.SDSNLOAD,DISP=SHR
+//*
+//* EXPDSN is resolved once at conversion, like the EXPOUT DSN, and
+//* exported so STEP020 sends exactly the dataset STEP010 created.
+// EXPORT SYMLIST=(EXPDSN)
+// SET EXPDSN=ACME.PAS.EXPOSURE.MONTHLY.D&LYYMMDD
 //*
 //*-------------------------------------------------------------------
 //* STEP010 - Generate exposure summary by line of business
@@ -58,15 +65,44 @@
 /*
 //*
 //*-------------------------------------------------------------------
-//* STEP020 - Copy to actuarial shared drive
+//* STEP020 - SFTP exposure file to actuarial shared drive
+//*   Encrypted transfer (SSH/SFTP) via BPXBATCH + z/OS OpenSSH.
+//*   Remote account: PASXACT - dedicated to this feed, key auth
+//*   only, no shell (internal-sftp), write/put only into
+//*   /actuarial/data; list, read, rename and remove are denied.
+//*   Client key: RACF key ring label set in the actuarial-only
+//*   zos_user_ssh_config (IdentityKeyRingLabel), managed by
+//*   mainframe security; no key material in this member.
+//*   Host key: pinned in the PAS known_hosts file below;
+//*   StrictHostKeyChecking=yes, so an unknown or changed host key
+//*   fails the step. BatchMode=yes: no interactive prompts.
+//*   Only that file is trusted (global known_hosts is ignored).
+//*   The file is staged as text in a new per-run mode-700 zFS
+//*   directory, converted to ASCII by sftp and removed on exit.
+//*   SYMBOLS=JCLONLY substitutes the exported EXPDSN (fixed at
+//*   conversion) so the name matches the EXPOUT dataset.
 //*-------------------------------------------------------------------
-//STEP020  EXEC PGM=FTP,PARM='(EXIT',
+//STEP020  EXEC PGM=BPXBATCH,
 //         COND=(4,LT,STEP010)
-//INPUT    DD *
- ACTUARIAL.ACME.LOCAL
- ACMEFTP
- PUT 'ACME.PAS.EXPOSURE.MONTHLY.D&LYYMMDD' /actuarial/data/exposure_monthly.csv
- QUIT
+//STDOUT   DD SYSOUT=*
+//STDERR   DD SYSOUT=*
+//STDENV   DD *
+_ZOS_USER_SSH_CONFIG=/etc/pas/ssh/actuarial/zos_user_ssh_config
 /*
-//OUTPUT   DD SYSOUT=*
+//STDPARM  DD *,SYMBOLS=JCLONLY
+SH set -e; umask 077;
+ P=/var/pas/xfer/actuarial; mkdir -p "$P";
+ W="$P/run.$(date +%Y%m%d%H%M%S).$$";
+ mkdir -m 700 "$W";
+ trap 'rm -rf "$W"' EXIT;
+ cp -T "//'&EXPDSN'"
+ "$W/exposure_monthly.csv";
+ printf '%s\n' ascii
+ "put $W/exposure_monthly.csv /actuarial/data/exposure_monthly.csv"
+ quit |
+ sftp -b - -o BatchMode=yes -o StrictHostKeyChecking=yes
+ -o UserKnownHostsFile=/etc/pas/ssh/known_hosts
+ -o GlobalKnownHostsFile=/dev/null
+ PASXACT@ACTUARIAL.ACME.LOCAL
+/*
 //*
