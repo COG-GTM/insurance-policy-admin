@@ -86,7 +86,8 @@ _ZOS_USER_SSH_CONFIG=/etc/pas/ssh/actuarial/zos_user_ssh_config
 /*
 //STDPARM  DD *,SYMBOLS=EXECSYS
 SH set -e; umask 077;
- W=/var/pas/xfer/actuarial/run.$$; mkdir -m 700 "$W";
+ P=/var/pas/xfer/actuarial; mkdir -p "$P"; W="$P/run.$$";
+ mkdir -m 700 "$W";
  trap 'rm -rf "$W"' EXIT;
  cp -T "//'ACME.PAS.EXPOSURE.MONTHLY.D&LYYMMDD'"
  "$W/exposure_monthly.csv";
