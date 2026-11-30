@@ -22,6 +22,11 @@
 //JOBLIB   DD DSN=ACME.PAS.LOADLIB,DISP=SHR
 //         DD DSN=DB2.V12.SDSNLOAD,DISP=SHR
 //*
+//* EXPDSN is resolved once at conversion, like the EXPOUT DSN, and
+//* exported so STEP020 sends exactly the dataset STEP010 created.
+// EXPORT SYMLIST=(EXPDSN)
+// SET EXPDSN=ACME.PAS.EXPOSURE.MONTHLY.D&LYYMMDD
+//*
 //*-------------------------------------------------------------------
 //* STEP010 - Generate exposure summary by line of business
 //*-------------------------------------------------------------------
@@ -74,8 +79,8 @@
 //*   Only that file is trusted (global known_hosts is ignored).
 //*   The file is staged as text in a new per-run mode-700 zFS
 //*   directory, converted to ASCII by sftp and removed on exit.
-//*   SYMBOLS=EXECSYS resolves &LYYMMDD in STDPARM to the same
-//*   dataset name STEP010 catalogued.
+//*   SYMBOLS=JCLONLY substitutes the exported EXPDSN (fixed at
+//*   conversion) so the name matches the EXPOUT dataset.
 //*-------------------------------------------------------------------
 //STEP020  EXEC PGM=BPXBATCH,
 //         COND=(4,LT,STEP010)
@@ -84,12 +89,12 @@
 //STDENV   DD *
 _ZOS_USER_SSH_CONFIG=/etc/pas/ssh/actuarial/zos_user_ssh_config
 /*
-//STDPARM  DD *,SYMBOLS=EXECSYS
+//STDPARM  DD *,SYMBOLS=JCLONLY
 SH set -e; umask 077;
  P=/var/pas/xfer/actuarial; mkdir -p "$P"; W="$P/run.$(date +%Y%m%d%H%M%S).$$";
  mkdir -m 700 "$W";
  trap 'rm -rf "$W"' EXIT;
- cp -T "//'ACME.PAS.EXPOSURE.MONTHLY.D&LYYMMDD'"
+ cp -T "//'&EXPDSN'"
  "$W/exposure_monthly.csv";
  printf '%s\n' ascii
  "put $W/exposure_monthly.csv /actuarial/data/exposure_monthly.csv"
