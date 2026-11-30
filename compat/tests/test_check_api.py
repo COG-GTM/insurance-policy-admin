@@ -131,7 +131,7 @@ class MainTests(unittest.TestCase):
         self.assertEqual(fetch.call_args[0][0], "http://h:1")
         with open(os.path.join(self.snap_dir, "policies-v1.json")) as fh:
             snap = json.load(fh)
-        self.assertEqual(len(snap), 8)
+        self.assertEqual(set(snap), set(A.ENDPOINTS))
         self.assertEqual(snap["/api/v1/policies/POL-00000001"], {"status": 200, "body": {"p": "/api/v1/policies/POL-00000001"}})
 
     def test_matching_responses_pass(self):
