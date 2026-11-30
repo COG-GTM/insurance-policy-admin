@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Premium Batch Dashboard · Acme Insurance PAS</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <div>
+        <div class="brand-name">Acme Insurance <span class="brand-sub">PAS</span></div>
+        <div class="brand-tag">Policy Administration · Batch Operations</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="page-head">
+      <div>
+        <h1>Premium Batch <span class="muted">PREMBAT</span></h1>
+        <p class="muted">Recalculates premiums for all active (<code>AC</code>) policies and writes PREMIUMS rows. Replaces the 132-column PREMRPT spool.</p>
+      </div>
+      <div class="actions">
+        <a id="legacy-report-link" data-testid="legacy-report-link" class="btn btn-secondary"
+           href="/api/v1/premium-batch/runs/latest/report" target="_blank" rel="noopener">View legacy report</a>
+        <button id="run-batch-btn" data-testid="run-batch-btn" class="btn btn-primary" type="button">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn-label">Run premium batch</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="banner" data-testid="banner" class="banner" role="alert" hidden>
+      <span id="banner-text"></span>
+      <button id="banner-close" class="banner-close" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <section id="loading-state" data-testid="loading-state" class="panel state">
+      <div class="spinner spinner-lg" aria-hidden="true"></div>
+      <p class="muted">Loading latest run&hellip;</p>
+    </section>
+
+    <section id="empty-state" data-testid="empty-state" class="panel state" hidden>
+      <div class="state-icon" aria-hidden="true">&#9638;</div>
+      <h2>No premium batch run yet</h2>
+      <p class="muted">There is no completed run to show. Start one with <strong>Run premium batch</strong>.</p>
+    </section>
+
+    <div id="run-view" data-testid="run-view" hidden>
+      <section class="run-meta panel" data-testid="run-meta">
+        <div class="meta-item"><span class="meta-label">Run ID</span><span id="run-id" data-testid="run-id" class="meta-value mono"></span></div>
+        <div class="meta-item"><span class="meta-label">Run date</span><span id="run-date" data-testid="run-date" class="meta-value"></span></div>
+        <div class="meta-item"><span class="meta-label">Started</span><span id="run-started" data-testid="run-started" class="meta-value"></span></div>
+        <div class="meta-item"><span class="meta-label">Completed</span><span id="run-completed" data-testid="run-completed" class="meta-value"></span></div>
+        <div class="meta-item"><span class="meta-label">Status</span><span id="run-status" data-testid="run-status" class="pill"></span></div>
+      </section>
+
+      <section class="kpis" aria-label="Run summary">
+        <div class="card" id="card-policies-read" data-testid="card-policies-read">
+          <span class="card-label">Policies read</span><span class="card-value" data-testid="kpi-policies-read"></span>
+        </div>
+        <div class="card" id="card-policies-updated" data-testid="card-policies-updated">
+          <span class="card-label">Policies updated</span><span class="card-value" data-testid="kpi-policies-updated"></span>
+        </div>
+        <div class="card" id="card-policies-error" data-testid="card-policies-error">
+          <span class="card-label">Errors</span><span class="card-value" data-testid="kpi-policies-error"></span>
+        </div>
+        <div class="card" id="card-return-code" data-testid="card-return-code">
+          <span class="card-label">Return code</span><span class="card-value mono" data-testid="kpi-return-code"></span>
+        </div>
+        <div class="card card-wide" id="card-total-premium" data-testid="card-total-premium">
+          <span class="card-label">Total final premium</span><span class="card-value" data-testid="kpi-total-premium"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Per-policy premium breakdown</h2>
+          <span id="results-count" class="muted" data-testid="results-count"></span>
+        </div>
+        <div class="table-wrap">
+          <table id="results-table" data-testid="results-table">
+            <thead>
+              <tr>
+                <th>Policy</th>
+                <th>Type</th>
+                <th class="num">Base</th>
+                <th class="num">Territory</th>
+                <th class="num">Class</th>
+                <th class="num">Exp mod</th>
+                <th class="num">Sched mod</th>
+                <th class="num">Discount</th>
+                <th class="num">Tax</th>
+                <th class="num">Surcharge</th>
+                <th class="num">Final</th>
+                <th>Inst.</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="results-body" data-testid="results-body"></tbody>
+            <tfoot>
+              <tr id="results-totals" data-testid="results-totals">
+                <th scope="row" colspan="2">Totals</th>
+                <td class="num" data-testid="total-base"></td>
+                <td colspan="5"></td>
+                <td class="num" data-testid="total-tax"></td>
+                <td class="num" data-testid="total-surcharge"></td>
+                <td class="num strong" data-testid="total-final"></td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="errors-panel" data-testid="errors-panel">
+        <div class="panel-head">
+          <h2>Errors</h2>
+          <span id="errors-count" class="muted" data-testid="errors-count"></span>
+        </div>
+        <div id="no-errors" data-testid="no-errors" class="no-errors" hidden>
+          <span class="check" aria-hidden="true">&#10003;</span> No errors &mdash; every PREMIUMS insert succeeded.
+        </div>
+        <ul id="error-list" data-testid="error-list" class="error-list"></ul>
+      </section>
+
+      <section class="panel">
+        <details id="report-preview" data-testid="report-preview">
+          <summary>Legacy PREMRPT preview <span class="muted">(132-column spool)</span></summary>
+          <pre id="report-lines" data-testid="report-lines" class="report"></pre>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer muted">Acme Insurance PAS · premium-batch · BatchRunResult contract (PAR-39)</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
