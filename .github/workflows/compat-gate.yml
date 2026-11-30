@@ -50,6 +50,10 @@ jobs:
           cache: maven
       - name: Build and test all Maven modules
         run: ./compat/build_modules.sh
+      - name: Install GnuCOBOL
+        run: sudo apt-get update && sudo apt-get install -y gnucobol
+      - name: Test COBOL renewal dates
+        run: make test-renewal-dates
 
   api-contract:
     name: REST API contract

@@ -69,11 +69,19 @@ GET /manage/health                              - Health check
 
 1. **No real-time API for writes** - All mutations require CICS terminal or MQ message
 2. **Hardcoded rating factors** - Base rates and territory factors are hardcoded in PREMBAT; should be table-driven
-3. **Leap year bug** - POLRNW renewal date calculation does not handle leap years correctly
-4. **No state-specific rate caps** - Using flat 15% rate increase cap instead of state-specific regulatory limits
-5. **Java facade has no authentication** - Relies on network segmentation (internal VPN only)
-6. **Single-threaded batch** - PREMBAT processes policies sequentially; takes ~4 hours for full book
-7. **FTP file transfer** - No encryption on daily extract files (regulatory risk)
+3. **No state-specific rate caps** - Using flat 15% rate increase cap instead of state-specific regulatory limits
+4. **Java facade has no authentication** - Relies on network segmentation (internal VPN only)
+5. **Single-threaded batch** - PREMBAT processes policies sequentially; takes ~4 hours for full book
+6. **FTP file transfer** - No encryption on daily extract files (regulatory risk)
+
+## Renewal Date Tests
+
+POLRNW starts the renewed term on the prior expiry date. The new expiry is the next
+calendar year's anniversary, using February 28 if February 29 does not exist in
+the target year. Other month and day values are unchanged.
+
+Run `make test-renewal-dates` with GnuCOBOL installed to test this calculation
+without CICS or DB2.
 
 ## Source Control
 
