@@ -1,0 +1,16 @@
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/PremiumBatchApplication.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/api/BatchRunResult.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/api/PolicyError.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/api/PolicyPremiumResult.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/api/PremiumBatchController.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/batch/PolicyRow.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/batch/PremiumBatchJobConfig.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/batch/PremiumBatchService.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/batch/PremiumsWriter.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/batch/RatedPolicy.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/batch/RunAccumulator.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/batch/RunLedger.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/calc/Pic.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/calc/PremiumBreakdown.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/calc/PremiumCalculator.java
+/home/ubuntu/repos/insurance-policy-admin/premium-batch/src/main/java/com/acme/insurance/premiumbatch/report/PremiumReport.java

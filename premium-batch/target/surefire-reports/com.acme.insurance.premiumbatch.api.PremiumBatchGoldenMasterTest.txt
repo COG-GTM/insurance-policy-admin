@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.acme.insurance.premiumbatch.api.PremiumBatchGoldenMasterTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.441 s -- in com.acme.insurance.premiumbatch.api.PremiumBatchGoldenMasterTest
