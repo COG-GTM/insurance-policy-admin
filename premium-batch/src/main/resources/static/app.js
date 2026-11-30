@@ -1,15 +1,6 @@
 (function () {
   'use strict';
 
-  // ---------------------------------------------------------------------------
-  // MOCK SWITCH (temporary, PAR-39 subagent B). Delete this block and the two
-  // `if (USE_MOCK)` branches below once the Spring Boot API is integrated.
-  // In mock mode, add `?empty=1` to the URL to preview the empty state.
-  const USE_MOCK = true;
-  const MOCK_URL = 'mock/latest-run.json';
-  let mockHasRun = !new URLSearchParams(window.location.search).has('empty');
-  // ---------------------------------------------------------------------------
-
   const API = 'api/v1/premium-batch/runs';
 
   const money = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -20,12 +11,6 @@
   const $ = (id) => document.getElementById(id);
 
   async function fetchLatest() {
-    if (USE_MOCK) {
-      if (!mockHasRun) return null;
-      const res = await fetch(MOCK_URL, { cache: 'no-store' });
-      if (!res.ok) throw new Error('Mock data unavailable (HTTP ' + res.status + ')');
-      return res.json();
-    }
     const res = await fetch(API + '/latest', { headers: { Accept: 'application/json' }, cache: 'no-store' });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error('GET runs/latest returned HTTP ' + res.status);
@@ -33,12 +18,6 @@
   }
 
   async function runBatch() {
-    if (USE_MOCK) {
-      await new Promise((r) => setTimeout(r, 600));
-      mockHasRun = true;
-      const res = await fetch(MOCK_URL, { cache: 'no-store' });
-      return res.json();
-    }
     const res = await fetch(API, { method: 'POST', headers: { Accept: 'application/json' } });
     if (!res.ok) throw new Error('POST runs returned HTTP ' + res.status);
     return res.json();

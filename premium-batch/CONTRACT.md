@@ -16,7 +16,6 @@ premium-batch/
   src/main/resources/application-local.properties     (A) H2 in-memory, MODE=DB2
   src/main/resources/schema.sql, data.sql             (A) copies of java-facade/src/main/resources/*
   src/main/resources/static/index.html, app.js, styles.css   (B)
-  src/main/resources/static/mock/latest-run.json      (B, temporary; parent deletes on integration)
   src/test/java/...                                   (A) characterization + API tests
 ```
 
@@ -107,5 +106,4 @@ Full example: `contract/latest-run.example.txt`.
 - **Run premium batch** button: `POST runs`, then re-fetch `runs/latest` and re-render.
 - **View legacy report** link → `api/v1/premium-batch/runs/latest/report` (opens the text/plain report).
 - Empty state when `runs/latest` returns 404 (Run button still visible, report link hidden).
-- Mock: until A lands, the data source reads `static/mock/latest-run.json` (contract-shaped). Keep the mock switch in one
-  place in `app.js` so the parent can delete it cleanly.
+- Mock: during parallel development B read `static/mock/latest-run.json`; the parent removed the mock and its switch on integration.
