@@ -29,7 +29,10 @@ public class LegacyHealthController {
     private final Map<String, HealthIndicator> indicators;
 
     public LegacyHealthController(Map<String, HealthIndicator> indicators) {
-        this.indicators = indicators;
+        // Like Boot 1.x, report the application itself as UP when no other check is enabled.
+        this.indicators = indicators.isEmpty()
+                ? Map.of("applicationHealthIndicator", () -> Health.up().build())
+                : indicators;
     }
 
     @GetMapping(path = "/manage/health", produces = {ACTUATOR_V1_JSON, MediaType.APPLICATION_JSON_VALUE})
