@@ -20,6 +20,8 @@ The Policy Administration System is the **core insurance platform** for Acme Ins
 - **Framework:** Spring Boot 1.5.22
 - **Purpose:** Read-only REST API for modern system integration
 - **Deployment:** Docker container on Linux VM (not on z/OS)
+- **Required env:** `DB2_PASSWORD` (no default; inject from the secrets store at runtime). `DB2_USERNAME` defaults to `PASFACAD`.
+- **Management:** only `/manage/health` is enabled; other actuator endpoints are disabled.
 
 ## CICS Transactions
 
