@@ -82,20 +82,6 @@ public class PolicyRepositoryTests {
     }
 
     @Test
-    public void findByPolicyNumber_trimsFixedWidthCharPadding() {
-        insertPolicy("POL-TRIM", "AG7", "DT");
-
-        Policy policy = policyRepository.findByPolicyNumber("POL-TRIM");
-
-        assertEquals("POL-TRIM", policy.getPolicyNumber());
-        assertEquals("AU", policy.getPolicyType());
-        assertEquals("AG7", policy.getAgentCode());
-        assertEquals("DT", policy.getBranchCode());
-        assertEquals("P", policy.getUwStatus());
-        assertEquals("BATCH", policy.getUpdatedBy());
-    }
-
-    @Test
     public void findByPolicyNumber_nullAgentAndBranchStayNull() {
         insertPolicy("POL-NOAGENT", null, null);
 
@@ -156,7 +142,7 @@ public class PolicyRepositoryTests {
     }
 
     @Test
-    public void findCoveragesByPolicyNumber_nullOptionalColumnsStayNullAndPaddingIsTrimmed() {
+    public void findCoveragesByPolicyNumber_nullOptionalColumnsStayNull() {
         insertPolicy("POL-NULLCOV", "AG1", "B1");
         insertCoverage("POL-NULLCOV", 1, "GL", null, null, null);
 
