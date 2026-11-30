@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/COG-GTM/insurance-policy-admin/premium-batch/contract/batch-run-result.schema.json",
+  "title": "BatchRunResult",
+  "description": "Result of one PREMBAT-equivalent premium batch run (PAR-39). Returned by POST /api/v1/premium-batch/runs and GET /api/v1/premium-batch/runs/latest (404 when no run yet). GET /api/v1/premium-batch/runs/latest/report returns reportLines joined with \\n as text/plain. Money is JSON number with 2 decimals, factors with 4 decimals; dates are ISO-8601 (yyyy-MM-dd).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["runId", "runDate", "status", "returnCode", "policiesRead", "policiesUpdated", "policiesError", "totalFinalPremium", "results", "errors", "reportLines"],
+  "properties": {
+    "runId": {"type": "string", "description": "Unique id of the run (Spring Batch job execution id or UUID)."},
+    "runDate": {"type": "string", "format": "date", "description": "Business date (WS-CURRENT-DATE); also CALC_DATE on every PREMIUMS row."},
+    "startedAt": {"type": "string", "format": "date-time"},
+    "completedAt": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["COMPLETED", "COMPLETED_WITH_WARNINGS"], "description": "COMPLETED_WITH_WARNINGS when policiesError > 0."},
+    "returnCode": {"enum": [0, 4], "description": "9999-TERMINATE: 4 if WS-POLICIES-ERROR > 0, else 0."},
+    "policiesRead": {"type": "integer", "minimum": 0, "description": "WS-POLICIES-READ"},
+    "policiesUpdated": {"type": "integer", "minimum": 0, "description": "WS-POLICIES-UPDATED (successful PREMIUMS inserts)"},
+    "policiesError": {"type": "integer", "minimum": 0, "description": "WS-POLICIES-ERROR (failed PREMIUMS inserts)"},
+    "totalFinalPremium": {"type": "number", "description": "Sum of results[].finalPremium (all policies read)."},
+    "results": {
+      "type": "array",
+      "description": "One entry per POLICY_STATUS='AC' policy, ordered by policyNumber (POL_CURSOR order).",
+      "items": {"$ref": "#/$defs/PolicyPremiumResult"}
+    },
+    "errors": {
+      "type": "array",
+      "description": "One entry per policy whose PREMIUMS insert failed (counted in policiesError).",
+      "items": {"$ref": "#/$defs/PolicyError"}
+    },
+    "reportLines": {
+      "type": "array",
+      "description": "PREMRPT spool, one string per record, each exactly 132 characters (RECFM=FB, LRECL=132), right-padded with spaces.",
+      "items": {"type": "string", "minLength": 132, "maxLength": 132}
+    }
+  },
+  "$defs": {
+    "PolicyPremiumResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policyNumber", "policyType", "coverageSeq", "termEffectiveDate", "termExpiryDate", "basePremium", "territoryFactor", "classFactor", "experienceMod", "scheduleMod", "discountPct", "taxAmount", "surcharge", "finalPremium", "installmentCode", "calcDate", "calcBy", "status"],
+      "properties": {
+        "policyNumber": {"type": "string", "maxLength": 12, "description": "PREMIUMS.POLICY_NUMBER"},
+        "policyType": {"type": "string", "maxLength": 3, "description": "POLICIES.POLICY_TYPE (AUT/HOM/COM/LIF/HLT; anything else rates as OTHER)"},
+        "coverageSeq": {"type": "integer", "const": 1, "description": "PREMIUMS.COVERAGE_SEQ"},
+        "termEffectiveDate": {"type": "string", "format": "date", "description": "PREMIUMS.TERM_EFFECTIVE_DATE = POLICIES.EFFECTIVE_DATE"},
+        "termExpiryDate": {"type": "string", "format": "date", "description": "PREMIUMS.TERM_EXPIRY_DATE = POLICIES.EXPIRY_DATE"},
+        "basePremium": {"type": "number", "description": "WS-BASE-PREMIUM -> PREMIUMS.BASE_RATE"},
+        "territoryFactor": {"type": "number", "description": "PREMIUMS.TERRITORY_FACTOR (1.0000)"},
+        "classFactor": {"type": "number", "description": "PREMIUMS.CLASS_FACTOR (1.0000)"},
+        "experienceMod": {"type": "number", "description": "PREMIUMS.EXPERIENCE_MOD (1.0000)"},
+        "scheduleMod": {"type": "number", "description": "PREMIUMS.SCHEDULE_MOD (1.0000)"},
+        "discountPct": {"type": "number", "description": "PREMIUMS.DISCOUNT_PCT (0.00)"},
+        "taxAmount": {"type": "number", "description": "WS-TAX-AMOUNT -> PREMIUMS.TAX_AMT (mod premium x 0.0350, truncated to 2 dp)"},
+        "surcharge": {"type": "number", "description": "WS-SURCHARGE -> PREMIUMS.SURCHARGE_AMT (25.00)"},
+        "finalPremium": {"type": "number", "description": "WS-FINAL-PREMIUM -> PREMIUMS.TOTAL_PREMIUM"},
+        "installmentCode": {"type": "string", "const": "AN", "description": "PREMIUMS.INSTALLMENT_CODE"},
+        "calcDate": {"type": "string", "format": "date", "description": "PREMIUMS.CALC_DATE = runDate"},
+        "calcBy": {"type": "string", "const": "PREMBAT", "description": "PREMIUMS.CALC_BY"},
+        "status": {"enum": ["UPDATED", "ERROR"], "description": "Whether the PREMIUMS insert succeeded."}
+      }
+    },
+    "PolicyError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policyNumber", "message"],
+      "properties": {
+        "policyNumber": {"type": "string"},
+        "sqlState": {"type": ["string", "null"]},
+        "message": {"type": "string"}
+      }
+    }
+  }
+}
