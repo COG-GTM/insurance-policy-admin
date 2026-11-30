@@ -91,7 +91,8 @@ _ZOS_USER_SSH_CONFIG=/etc/pas/ssh/actuarial/zos_user_ssh_config
 /*
 //STDPARM  DD *,SYMBOLS=JCLONLY
 SH set -e; umask 077;
- P=/var/pas/xfer/actuarial; mkdir -p "$P"; W="$P/run.$(date +%Y%m%d%H%M%S).$$";
+ P=/var/pas/xfer/actuarial; mkdir -p "$P";
+ W="$P/run.$(date +%Y%m%d%H%M%S).$$";
  mkdir -m 700 "$W";
  trap 'rm -rf "$W"' EXIT;
  cp -T "//'&EXPDSN'"
