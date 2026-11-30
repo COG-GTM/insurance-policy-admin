@@ -52,11 +52,6 @@ code, .mono { font-family: var(--mono); }
 .brand-name { font-weight: 700; font-size: 16px; letter-spacing: .2px; }
 .brand-sub { font-weight: 500; opacity: .75; margin-left: 2px; }
 .brand-tag { font-size: 12px; opacity: .75; }
-.source-badge {
-  font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
-  background: rgba(255, 196, 0, .18); color: #ffd666; border: 1px solid rgba(255, 196, 0, .4);
-}
-
 /* Page */
 .page { width: 100%; max-width: 1360px; margin: 0 auto; padding: 24px 28px 40px; flex: 1; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }

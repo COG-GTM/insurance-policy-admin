@@ -1,16 +1,7 @@
 (function () {
   'use strict';
 
-  // ---- Data source switch -------------------------------------------------
-  // true  = read static mock/latest-run.json (no backend needed).
-  // false = call the premium-batch REST API under API_BASE.
-  // To go live: set USE_MOCK = false and delete the mock/ directory.
-  const USE_MOCK = true;
   const API_BASE = '/api/v1/premium-batch';
-  const MOCK_URL = 'mock/latest-run.json';
-
-  // Mock-only preview modes: ?mock=empty (no run yet), ?mock=fail (Run returns 500).
-  const MOCK_MODE = new URLSearchParams(window.location.search).get('mock') || '';
 
   const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const factor = new Intl.NumberFormat('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
@@ -27,12 +18,8 @@
     bannerText: $('banner-text'),
     loading: $('loading-state'),
     empty: $('empty-state'),
-    runView: $('run-view'),
-    sourceBadge: $('source-badge')
+    runView: $('run-view')
   };
-
-  let mockHasRun = MOCK_MODE !== 'empty';
-  let mockReportUrl = null;
 
   // ---- Data access --------------------------------------------------------
   class HttpError extends Error {
@@ -50,23 +37,11 @@
     return res.json();
   }
 
-  const delay = (ms) => new Promise((r) => setTimeout(r, ms));
-
   async function getLatestRun() {
-    if (USE_MOCK) {
-      if (!mockHasRun) return null;
-      return fetchJson(MOCK_URL);
-    }
     return fetchJson(API_BASE + '/runs/latest');
   }
 
   async function runBatch() {
-    if (USE_MOCK) {
-      await delay(1200);
-      if (MOCK_MODE === 'fail') throw new HttpError(500, 'HTTP 500 Internal Server Error — simulated failure (?mock=fail)');
-      mockHasRun = true;
-      return fetchJson(MOCK_URL);
-    }
     const run = await fetchJson(API_BASE + '/runs', { method: 'POST' });
     if (run === null) throw new HttpError(404, 'HTTP 404 — run endpoint not found');
     return run;
@@ -113,7 +88,6 @@
   }
 
   function setReportLink(run) {
-    if (mockReportUrl) { URL.revokeObjectURL(mockReportUrl); mockReportUrl = null; }
     if (!run) {
       els.reportLink.classList.add('is-disabled');
       els.reportLink.setAttribute('aria-disabled', 'true');
@@ -123,12 +97,7 @@
     els.reportLink.classList.remove('is-disabled');
     els.reportLink.removeAttribute('aria-disabled');
     els.reportLink.title = 'Open the 132-column PREMRPT spool as plain text';
-    if (USE_MOCK) {
-      mockReportUrl = URL.createObjectURL(new Blob([(run.reportLines || []).join('\n')], { type: 'text/plain' }));
-      els.reportLink.href = mockReportUrl;
-    } else {
-      els.reportLink.href = API_BASE + '/runs/latest/report';
-    }
+    els.reportLink.href = API_BASE + '/runs/latest/report';
   }
 
   function statusPill(node, status) {
@@ -251,11 +220,6 @@
   els.reportLink.addEventListener('click', (e) => {
     if (els.reportLink.getAttribute('aria-disabled') === 'true') e.preventDefault();
   });
-
-  if (USE_MOCK) {
-    els.sourceBadge.textContent = 'Mock data' + (MOCK_MODE ? ' · ' + MOCK_MODE : '');
-    els.sourceBadge.hidden = false;
-  }
 
   show('loading');
   refresh();
