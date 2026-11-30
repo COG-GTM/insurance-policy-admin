@@ -7,6 +7,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.filter.UrlHandlerFilter;
 
@@ -16,6 +18,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.List;
 import java.util.regex.Pattern;
 
 /**
@@ -49,17 +54,22 @@ public class WireFormatConfig {
         return new JsonSuffixFilter();
     }
 
-    /** Serves "/api/v1/policies/{n}.json", ".../coverages.json" and "/manage/health.json" like the suffix-less paths. */
+    /**
+     * Serves "/api/v1/policies/{n}.json" and ".../coverages.json" (any case, JSON even when
+     * Accept asks for something else) and "/manage/health.json", as Spring MVC 4 did.
+     */
     static final class JsonSuffixFilter extends OncePerRequestFilter {
 
-        private static final String SUFFIX = ".json";
-        private static final Pattern PATHS = Pattern.compile("/api/v1/policies/[^/]+(/coverages)?\\.json|/manage/health\\.json");
+        private static final int SUFFIX_LENGTH = ".json".length();
+        private static final Pattern API_PATHS = Pattern.compile("/api/v1/policies/[^/]+(/coverages)?(?i:\\.json)");
+        private static final Pattern HEALTH_PATH = Pattern.compile("/manage/health\\.json");
 
         @Override
         protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
                 throws ServletException, IOException {
             String path = request.getRequestURI().substring(request.getContextPath().length());
-            if (!PATHS.matcher(path).matches()) {
+            boolean api = API_PATHS.matcher(path).matches();
+            if (!api && !HEALTH_PATH.matcher(path).matches()) {
                 chain.doFilter(request, response);
                 return;
             }
@@ -78,11 +88,24 @@ public class WireFormatConfig {
                 public String getServletPath() {
                     return strip(super.getServletPath());
                 }
+
+                @Override
+                public String getHeader(String name) {
+                    return api && HttpHeaders.ACCEPT.equalsIgnoreCase(name)
+                            ? MediaType.APPLICATION_JSON_VALUE : super.getHeader(name);
+                }
+
+                @Override
+                public Enumeration<String> getHeaders(String name) {
+                    return api && HttpHeaders.ACCEPT.equalsIgnoreCase(name)
+                            ? Collections.enumeration(List.of(MediaType.APPLICATION_JSON_VALUE))
+                            : super.getHeaders(name);
+                }
             }, response);
         }
 
         private static String strip(String value) {
-            return value.endsWith(SUFFIX) ? value.substring(0, value.length() - SUFFIX.length()) : value;
+            return value.substring(0, value.length() - SUFFIX_LENGTH);
         }
     }
 }

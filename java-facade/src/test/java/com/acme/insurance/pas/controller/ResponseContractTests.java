@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.*;
@@ -14,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Characterization tests pinning the JSON wire format consumers rely on
  * (date formats, numeric types, empty 404 bodies, legacy health layout).
  */
+@ActiveProfiles("test")
 @SpringBootTest
 @AutoConfigureMockMvc
 public class ResponseContractTests {
@@ -94,6 +96,12 @@ public class ResponseContractTests {
         mockMvc.perform(get("/api/v1/policies/POL-99999999.json"))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string(""));
+        mockMvc.perform(get("/api/v1/policies/POL-00000001.JSON").header("Accept", "text/html"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/json;charset=UTF-8"))
+                .andExpect(jsonPath("$.policyNumber", is("POL-00000001")));
+        mockMvc.perform(get("/manage/health.JSON"))
+                .andExpect(status().isNotFound());
         mockMvc.perform(get("/manage/health.json"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("application/vnd.spring-boot.actuator.v1+json"))
