@@ -16,17 +16,14 @@
 
 ------------------------------------------------------------------------
 -- Pre-deploy check: PREMBAT previously ignored TERRITORY_FACTORS and
--- always applied 1.0000. Any row returned here would change premiums
--- once PREMBAT reads the table; resolve with the rating team first.
+-- always applied 1.0000. Any row returned here (in force now or
+-- effective later) would change premiums once PREMBAT reads the
+-- table; resolve with the rating team first.
 --
 --   SELECT T.TERRITORY_CODE, T.EFFECTIVE_DATE, T.RATING_FACTOR
 --     FROM ACMEINS.TERRITORY_FACTORS T
 --    WHERE T.RATING_FACTOR <> 1.0000
---      AND T.EFFECTIVE_DATE =
---          (SELECT MAX(T2.EFFECTIVE_DATE)
---             FROM ACMEINS.TERRITORY_FACTORS T2
---            WHERE T2.TERRITORY_CODE = T.TERRITORY_CODE
---              AND T2.EFFECTIVE_DATE <= CURRENT DATE);
+--    ORDER BY T.TERRITORY_CODE, T.EFFECTIVE_DATE;
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
