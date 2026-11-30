@@ -108,7 +108,7 @@ _ZOS_USER_SSH_CONFIG=/etc/pas/ssh/claims/zos_user_ssh_config
 /*
 //STDPARM  DD *
 SH set -e; umask 077;
- P=/var/pas/xfer/claims; mkdir -p "$P"; W="$P/run.$$";
+ P=/var/pas/xfer/claims; mkdir -p "$P"; W="$P/run.$(date +%Y%m%d%H%M%S).$$";
  mkdir -m 700 "$W";
  trap 'rm -rf "$W"' EXIT;
  cp -T "//'ACME.PAS.EXTRACT.POLICY.DAILY'" "$W/policy_extract.dat";
