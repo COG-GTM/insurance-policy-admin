@@ -9,6 +9,8 @@
 //* Date:     1998-09-01
 //* Modified: 2005-03-15 - Added Claims system extract
 //*           2012-11-01 - Added encryption step (regulatory)
+//*           2026-11-30 - STEP030 FTP replaced by SFTP with a
+//*                        dedicated Claims account
 //*
 //* Extracts active policy data from DB2 and creates flat files
 //* for consumption by Claims Engine (VB6 batch import) and
@@ -81,17 +83,40 @@
 /*
 //*
 //*-------------------------------------------------------------------
-//* STEP030 - FTP extract files to Claims server
+//* STEP030 - SFTP extract files to Claims server
+//*   Encrypted transfer (SSH/SFTP) via BPXBATCH + z/OS OpenSSH.
+//*   Remote account: PASXCLM - dedicated to this feed, key auth
+//*   only, no shell (internal-sftp), write/put only into
+//*   /claims/import; list, read, rename and remove are denied.
+//*   Client key: RACF key ring label set in the claims-only
+//*   zos_user_ssh_config (IdentityKeyRingLabel), managed by
+//*   mainframe security; no key material in this member.
+//*   Host key: pinned in the PAS known_hosts file below;
+//*   StrictHostKeyChecking=yes, so an unknown or changed host key
+//*   fails the step. BatchMode=yes: no interactive prompts.
+//*   Files are staged as text in a private (umask 077) zFS
+//*   directory, converted to ASCII by sftp and removed on exit.
 //*-------------------------------------------------------------------
-//STEP030  EXEC PGM=FTP,PARM='(EXIT',
+//STEP030  EXEC PGM=BPXBATCH,
 //         COND=(4,LT)
-//INPUT    DD *
- CLAIMSRV.ACME.LOCAL
- ACMEFTP
- PUT 'ACME.PAS.EXTRACT.POLICY.DAILY' /claims/import/policy_extract.dat
- PUT 'ACME.PAS.EXTRACT.COVERAGE.DAILY' /claims/import/coverage_extract.dat
- QUIT
-/*
-//OUTPUT   DD SYSOUT=*
+//STDOUT   DD SYSOUT=*
+//STDERR   DD SYSOUT=*
 //SYSPRINT DD SYSOUT=*
+//STDENV   DD *
+_ZOS_USER_SSH_CONFIG=/etc/pas/ssh/claims/zos_user_ssh_config
+/*
+//STDPARM  DD *
+SH set -e; umask 077;
+ W=/var/pas/xfer/claims; mkdir -p "$W";
+ trap 'rm -f "$W"/*.dat' EXIT;
+ cp -T "//'ACME.PAS.EXTRACT.POLICY.DAILY'" "$W/policy_extract.dat";
+ cp -T "//'ACME.PAS.EXTRACT.COVERAGE.DAILY'" "$W/coverage_extract.dat";
+ printf '%s\n' ascii
+ "put $W/policy_extract.dat /claims/import/policy_extract.dat"
+ "put $W/coverage_extract.dat /claims/import/coverage_extract.dat"
+ quit |
+ sftp -b - -o BatchMode=yes -o StrictHostKeyChecking=yes
+ -o UserKnownHostsFile=/etc/pas/ssh/known_hosts
+ PASXCLM@CLAIMSRV.ACME.LOCAL
+/*
 //*
