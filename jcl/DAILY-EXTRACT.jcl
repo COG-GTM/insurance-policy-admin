@@ -94,6 +94,7 @@
 //*   Host key: pinned in the PAS known_hosts file below;
 //*   StrictHostKeyChecking=yes, so an unknown or changed host key
 //*   fails the step. BatchMode=yes: no interactive prompts.
+//*   Only that file is trusted (global known_hosts is ignored).
 //*   Files are staged as text in a new per-run mode-700 zFS
 //*   directory, converted to ASCII by sftp and removed on exit.
 //*-------------------------------------------------------------------
@@ -117,6 +118,7 @@ SH set -e; umask 077;
  quit |
  sftp -b - -o BatchMode=yes -o StrictHostKeyChecking=yes
  -o UserKnownHostsFile=/etc/pas/ssh/known_hosts
+ -o GlobalKnownHostsFile=/dev/null
  PASXCLM@CLAIMSRV.ACME.LOCAL
 /*
 //*
