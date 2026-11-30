@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Premium Batch Run · Acme Insurance</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <div>
+        <div class="brand-name">Acme Insurance</div>
+        <div class="brand-sub">Policy Administration System</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-head">
+      <div>
+        <h1>Premium Batch Run</h1>
+        <p class="subtitle">PREMBAT premium calculation &middot; replaces <code>PREMIUM-BATCH.jcl</code> and the 132-column PREMRPT report</p>
+      </div>
+      <div class="actions">
+        <a id="report-link" class="btn btn-secondary" href="api/v1/premium-batch/runs/latest/report" target="_blank" rel="noopener" hidden>View legacy report</a>
+        <button id="run-btn" class="btn btn-primary" type="button">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn-label">Run premium batch</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="error-banner" class="banner banner-error" role="alert" hidden>
+      <strong>Batch request failed.</strong> <span id="error-text"></span>
+      <button id="error-dismiss" class="banner-close" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <div id="loading" class="loading">Loading latest run&hellip;</div>
+
+    <section id="empty-state" class="card empty" hidden>
+      <div class="empty-icon" aria-hidden="true">&#9776;</div>
+      <h2>No premium batch run yet</h2>
+      <p>Run PREMBAT to calculate premiums for every active policy and write them to <code>ACMEINS.PREMIUMS</code>.</p>
+      <button id="empty-run-btn" class="btn btn-primary" type="button">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="btn-label">Run premium batch</span>
+      </button>
+    </section>
+
+    <section id="run-view" hidden>
+      <div class="card run-meta">
+        <div class="meta-item"><span class="meta-label">Run ID</span><span id="run-id" class="meta-value mono"></span></div>
+        <div class="meta-item"><span class="meta-label">Run date</span><span id="run-date" class="meta-value"></span></div>
+        <div class="meta-item"><span class="meta-label">Status</span><span id="run-status" class="badge"></span></div>
+      </div>
+
+      <div class="cards">
+        <div class="card stat"><span class="stat-label">Policies read</span><span id="stat-read" class="stat-value"></span></div>
+        <div class="card stat"><span class="stat-label">Policies updated</span><span id="stat-updated" class="stat-value"></span></div>
+        <div class="card stat"><span class="stat-label">Errors</span><span id="stat-errors" class="stat-value"></span></div>
+        <div class="card stat"><span class="stat-label">Return code</span><span id="stat-rc" class="stat-value"></span></div>
+        <div class="card stat stat-wide"><span class="stat-label">Total final premium</span><span id="stat-total" class="stat-value"></span></div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-head">
+          <h2>Policy results</h2>
+          <span id="results-count" class="muted"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Policy number</th>
+                <th>Type</th>
+                <th class="num">Base premium</th>
+                <th class="num">Territory</th>
+                <th class="num">Class</th>
+                <th class="num">Exp. mod</th>
+                <th class="num">Tax</th>
+                <th class="num">Surcharge</th>
+                <th class="num">Final premium</th>
+              </tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+            <tfoot id="results-foot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
