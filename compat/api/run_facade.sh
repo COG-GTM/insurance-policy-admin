@@ -7,7 +7,8 @@ MODULE="${COMPAT_API_MODULE:-java-facade}"
 PORT="${COMPAT_PORT:-18080}"
 (cd "$MODULE" && mvn -B -ntp -q -DskipTests package)
 JAR=$(ls "$MODULE"/target/*.jar | grep -v original | head -1)
-START="${COMPAT_API_START:-java -jar $JAR --spring.profiles.active=local --server.port=$PORT}"
+JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
+START="${COMPAT_API_START:-$JAVA -jar $JAR --spring.profiles.active=local --server.port=$PORT}"
 $START > compat-api.log 2>&1 &
 PID=$!
 trap 'kill $PID 2>/dev/null || true' EXIT

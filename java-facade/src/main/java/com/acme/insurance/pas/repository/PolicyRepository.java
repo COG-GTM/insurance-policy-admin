@@ -51,8 +51,8 @@ public class PolicyRepository {
     public Policy findByPolicyNumber(String policyNumber) {
         List<Policy> results = jdbcTemplate.query(
                 FIND_POLICY_SQL,
-                new Object[]{policyNumber},
-                new PolicyRowMapper());
+                new PolicyRowMapper(),
+                policyNumber);
         if (results.isEmpty()) {
             return null;
         }
@@ -62,8 +62,8 @@ public class PolicyRepository {
     public List<Coverage> findCoveragesByPolicyNumber(String policyNumber) {
         return jdbcTemplate.query(
                 FIND_COVERAGES_SQL,
-                new Object[]{policyNumber},
-                new CoverageRowMapper());
+                new CoverageRowMapper(),
+                policyNumber);
     }
 
     private static class PolicyRowMapper implements RowMapper<Policy> {

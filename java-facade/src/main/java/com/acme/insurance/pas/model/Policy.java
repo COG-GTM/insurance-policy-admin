@@ -7,8 +7,8 @@ import java.util.Date;
  * Policy domain model.
  * Maps to ACMEINS.POLICIES DB2 table on the mainframe.
  *
- * NOTE: Using old-style Java bean pattern (no Lombok, no records)
- * for compatibility with Java 8 and Spring Boot 1.5.
+ * NOTE: Plain Java bean (no Lombok, no records) so the JSON property
+ * names and order of the v1 API stay unchanged.
  *
  * @author T. Nguyen (2022)
  */
