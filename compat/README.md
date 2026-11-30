@@ -7,12 +7,18 @@ business contract unless the change is explicitly approved.
 | Check | Script | What fails |
 |---|---|---|
 | Build & tests | `build_modules.sh` | Any Maven module build/test failure (each built with the JDK its POM declares) |
+| COBOL renewal dates | `make test-renewal-dates` | Incorrect effective or expiry dates in the POLRNW anniversary cases |
 | REST API contract | `api/run_facade.sh` → `api/check_api.py` | Changed status codes, removed fields, changed JSON types/values for `GET /api/v1/policies/{n}` and `/coverages` vs `api/snapshots/` (additive fields are fine) |
 | DB schema | `check_schema.py` | Dropped tables/columns, narrowed types, new NOT NULL without default, removed constraints, `POLICY_SEQ` changes, edits to applied Flyway migrations |
 | Record & file layouts | `check_layouts.py` | Copybook record length or field offset/size changes; JCL output dataset LRECL changes (Claims/Actuarial feeds) |
 | Security non-regression | `check_security.py` | Added hardcoded secrets/keys, exposed actuator, H2 console outside local profile, plaintext FTP (PII additions are reported as notes) |
 
-Run locally: `make compat` (needs JDK 8 for `java-facade` and Python 3).
+Run the full gate locally with `make compat`. It needs JDK 8 for
+`java-facade`, Python 3, and GnuCOBOL (on Debian/Ubuntu,
+`sudo apt-get install gnucobol`).
+
+To run only the COBOL cases, use `make test-renewal-dates`. It does not need
+Java, Python, CICS, or DB2.
 
 ## Intentional changes
 If a change is deliberate (e.g. AB-524 adds authentication), add the finding id

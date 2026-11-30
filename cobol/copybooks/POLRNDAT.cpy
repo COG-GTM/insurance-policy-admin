@@ -1,0 +1,15 @@
+       6100-CALCULATE-RENEWAL-DATES.
+           MOVE POLICY-EXPIRY-DATE TO POLICY-EFFECTIVE-DATE
+           ADD 10000 TO POLICY-EFFECTIVE-DATE
+                        GIVING WS-NEW-EXPIRY-DATE
+           IF WS-NEW-EXPIRY-DATE(5:4) = '0229'
+               COMPUTE WS-RENEWAL-YEAR =
+                   FUNCTION NUMVAL(WS-NEW-EXPIRY-DATE(1:4))
+               IF FUNCTION MOD(WS-RENEWAL-YEAR, 400) NOT = 0
+                   AND (FUNCTION MOD(WS-RENEWAL-YEAR, 100) = 0
+                   OR FUNCTION MOD(WS-RENEWAL-YEAR, 4) NOT = 0)
+                   MOVE '28' TO WS-NEW-EXPIRY-DATE(7:2)
+               END-IF
+           END-IF
+           MOVE WS-NEW-EXPIRY-DATE TO POLICY-EXPIRY-DATE
+           .

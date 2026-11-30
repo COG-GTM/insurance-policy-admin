@@ -25,6 +25,7 @@
        01  WS-SQLCODE                PIC S9(09) COMP-5.
        01  WS-CURRENT-DATE           PIC 9(08).
        01  WS-NEW-EXPIRY-DATE        PIC 9(08).
+       01  WS-RENEWAL-YEAR           PIC 9(04).
        01  WS-ERROR-MSG              PIC X(79).
        01  WS-RATE-INCREASE-CAP      PIC S9(03)V99 COMP-3
            VALUE 15.00.
@@ -142,12 +143,7 @@
 
        6000-CREATE-RENEWAL-TERM.
            ADD 1 TO POLICY-RENEWAL-COUNT
-           MOVE POLICY-EXPIRY-DATE TO POLICY-EFFECTIVE-DATE
-      *    Add 1 year to effective date for new expiry
-      *    Simple arithmetic - does not handle leap years properly
-           ADD 10000 TO POLICY-EXPIRY-DATE
-                        GIVING WS-NEW-EXPIRY-DATE
-           MOVE WS-NEW-EXPIRY-DATE TO POLICY-EXPIRY-DATE
+           PERFORM 6100-CALCULATE-RENEWAL-DATES
            MOVE 'AC' TO POLICY-STATUS
            MOVE 'PN' TO POLICY-UW-STATUS
 
@@ -168,6 +164,8 @@
                PERFORM 9000-SEND-ERROR
            END-IF
            .
+
+       COPY POLRNDAT.
 
        7000-UPDATE-COVERAGES.
       *    Extend coverage dates to match new policy term
