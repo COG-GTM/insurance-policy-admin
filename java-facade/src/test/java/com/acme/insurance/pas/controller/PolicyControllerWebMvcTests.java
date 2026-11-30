@@ -94,14 +94,15 @@ public class PolicyControllerWebMvcTests {
     public void getCoverages_returnsRepositoryOrder() throws Exception {
         given(policyRepository.findByPolicyNumber("POL-3")).willReturn(policy("POL-3"));
         given(policyRepository.findCoveragesByPolicyNumber("POL-3"))
-                .willReturn(Arrays.asList(coverage(1, "PREM"), coverage(2, "PROD")));
+                .willReturn(Arrays.asList(coverage(2, "PROD"), coverage(1, "PREM")));
 
         mockMvc.perform(get("/api/v1/policies/POL-3/coverages"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
-                .andExpect(jsonPath("$[0].sequenceNum", is(1)))
-                .andExpect(jsonPath("$[0].coverageType", is("PREM")))
-                .andExpect(jsonPath("$[1].coverageType", is("PROD")));
+                .andExpect(jsonPath("$[0].sequenceNum", is(2)))
+                .andExpect(jsonPath("$[0].coverageType", is("PROD")))
+                .andExpect(jsonPath("$[1].sequenceNum", is(1)))
+                .andExpect(jsonPath("$[1].coverageType", is("PREM")));
 
         verify(policyRepository).findCoveragesByPolicyNumber("POL-3");
     }
