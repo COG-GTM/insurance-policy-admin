@@ -188,14 +188,19 @@
     els.runBtn.querySelector('.btn-label').textContent = running ? 'Running batch…' : 'Run premium batch';
   }
 
+  let refreshSeq = 0;
+
   async function refresh() {
+    const seq = ++refreshSeq;
     try {
       const run = await getLatestRun();
+      if (seq !== refreshSeq) return;
       setReportLink(run);
       if (!run) { show('empty'); return; }
       renderRun(run);
       show('run');
     } catch (err) {
+      if (seq !== refreshSeq) return;
       show('empty');
       setReportLink(null);
       showBanner('Could not load the latest run: ' + err.message);
