@@ -71,6 +71,8 @@
 //*   Host key: pinned in the PAS known_hosts file below;
 //*   StrictHostKeyChecking=yes, so an unknown or changed host key
 //*   fails the step. BatchMode=yes: no interactive prompts.
+//*   The file is staged as text in a new per-run mode-700 zFS
+//*   directory, converted to ASCII by sftp and removed on exit.
 //*   SYMBOLS=EXECSYS resolves &LYYMMDD in STDPARM to the same
 //*   dataset name STEP010 catalogued.
 //*-------------------------------------------------------------------
@@ -83,8 +85,8 @@ _ZOS_USER_SSH_CONFIG=/etc/pas/ssh/actuarial/zos_user_ssh_config
 /*
 //STDPARM  DD *,SYMBOLS=EXECSYS
 SH set -e; umask 077;
- W=/var/pas/xfer/actuarial; mkdir -p "$W";
- trap 'rm -f "$W"/*.csv' EXIT;
+ W=/var/pas/xfer/actuarial/run.$$; mkdir -m 700 "$W";
+ trap 'rm -rf "$W"' EXIT;
  cp -T "//'ACME.PAS.EXPOSURE.MONTHLY.D&LYYMMDD'"
  "$W/exposure_monthly.csv";
  printf '%s\n' ascii

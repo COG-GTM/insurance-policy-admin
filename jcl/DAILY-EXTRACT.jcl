@@ -94,7 +94,7 @@
 //*   Host key: pinned in the PAS known_hosts file below;
 //*   StrictHostKeyChecking=yes, so an unknown or changed host key
 //*   fails the step. BatchMode=yes: no interactive prompts.
-//*   Files are staged as text in a private (umask 077) zFS
+//*   Files are staged as text in a new per-run mode-700 zFS
 //*   directory, converted to ASCII by sftp and removed on exit.
 //*-------------------------------------------------------------------
 //STEP030  EXEC PGM=BPXBATCH,
@@ -107,8 +107,8 @@ _ZOS_USER_SSH_CONFIG=/etc/pas/ssh/claims/zos_user_ssh_config
 /*
 //STDPARM  DD *
 SH set -e; umask 077;
- W=/var/pas/xfer/claims; mkdir -p "$W";
- trap 'rm -f "$W"/*.dat' EXIT;
+ W=/var/pas/xfer/claims/run.$$; mkdir -m 700 "$W";
+ trap 'rm -rf "$W"' EXIT;
  cp -T "//'ACME.PAS.EXTRACT.POLICY.DAILY'" "$W/policy_extract.dat";
  cp -T "//'ACME.PAS.EXTRACT.COVERAGE.DAILY'" "$W/coverage_extract.dat";
  printf '%s\n' ascii
