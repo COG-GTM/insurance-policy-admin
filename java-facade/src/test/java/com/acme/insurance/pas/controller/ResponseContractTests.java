@@ -83,6 +83,24 @@ public class ResponseContractTests {
     }
 
     @Test
+    public void jsonSuffix_stillMatches() throws Exception {
+        mockMvc.perform(get("/api/v1/policies/POL-00000001.json"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/json;charset=UTF-8"))
+                .andExpect(jsonPath("$.policyNumber", is("POL-00000001")));
+        mockMvc.perform(get("/api/v1/policies/POL-00000001/coverages.json"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].policyNumber", is("POL-00000001")));
+        mockMvc.perform(get("/api/v1/policies/POL-99999999.json"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string(""));
+        mockMvc.perform(get("/manage/health.json"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/vnd.spring-boot.actuator.v1+json"))
+                .andExpect(jsonPath("$.db.hello", is(1)));
+    }
+
+    @Test
     public void health_legacyLayout() throws Exception {
         mockMvc.perform(get("/manage/health"))
                 .andExpect(status().isOk())

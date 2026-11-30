@@ -24,6 +24,31 @@
     "contentType": "application/json;charset=UTF-8",
     "status": 200
   },
+  "GET /api/v1/policies/POL-00000001.json": {
+    "body": {
+      "agentCode": "AG1001",
+      "apiFlag": "Y",
+      "branchCode": "CHI1",
+      "coverageLimit": 500000.0,
+      "deductible": 1000.0,
+      "effectiveDate": "2025-01-01",
+      "expiryDate": "2026-01-01",
+      "inceptionDate": "2020-01-01",
+      "lastUpdated": "<number>",
+      "policyNumber": "POL-00000001",
+      "policyStatus": "AC",
+      "policyType": "HOM",
+      "policyholderId": "C000000001",
+      "renewalCount": 5,
+      "riskScore": 35,
+      "totalPremium": 1250.0,
+      "updatedBy": "TNGUYEN",
+      "uwStatus": "AP",
+      "webIndicator": "Y"
+    },
+    "contentType": "application/json;charset=UTF-8",
+    "status": 200
+  },
   "GET /api/v1/policies/POL-00000001/": {
     "body": {
       "agentCode": "AG1001",
@@ -50,6 +75,42 @@
     "status": 200
   },
   "GET /api/v1/policies/POL-00000001/coverages": {
+    "body": [
+      {
+        "classCode": "R1001",
+        "coinsurancePct": 80,
+        "coverageLimit": 400000.0,
+        "coverageType": "DWEL",
+        "deductible": 1000.0,
+        "description": "Dwelling Coverage",
+        "effectiveDate": "2025-01-01",
+        "expiryDate": "2026-01-01",
+        "policyNumber": "POL-00000001",
+        "premium": 850.0,
+        "ratingTerritory": "IL0627",
+        "sequenceNum": 1,
+        "status": "AC"
+      },
+      {
+        "classCode": "R1001",
+        "coinsurancePct": 100,
+        "coverageLimit": 100000.0,
+        "coverageType": "PERS",
+        "deductible": 500.0,
+        "description": "Personal Property",
+        "effectiveDate": "2025-01-01",
+        "expiryDate": "2026-01-01",
+        "policyNumber": "POL-00000001",
+        "premium": 400.0,
+        "ratingTerritory": "IL0627",
+        "sequenceNum": 2,
+        "status": "AC"
+      }
+    ],
+    "contentType": "application/json;charset=UTF-8",
+    "status": 200
+  },
+  "GET /api/v1/policies/POL-00000001/coverages.json": {
     "body": [
       {
         "classCode": "R1001",
@@ -212,6 +273,11 @@
     "contentType": null,
     "status": 404
   },
+  "GET /api/v1/policies/POL-99999999.json": {
+    "body": null,
+    "contentType": null,
+    "status": 404
+  },
   "GET /api/v1/policies/POL-99999999/coverages": {
     "body": null,
     "contentType": null,
@@ -224,6 +290,24 @@
     "status": 404
   },
   "GET /manage/health": {
+    "body": {
+      "db": {
+        "database": "H2",
+        "hello": 1,
+        "status": "UP"
+      },
+      "diskSpace": {
+        "free": "<number>",
+        "status": "UP",
+        "threshold": 10485760,
+        "total": "<number>"
+      },
+      "status": "UP"
+    },
+    "contentType": "application/vnd.spring-boot.actuator.v1+json;charset=UTF-8",
+    "status": 200
+  },
+  "GET /manage/health.json": {
     "body": {
       "db": {
         "database": "H2",

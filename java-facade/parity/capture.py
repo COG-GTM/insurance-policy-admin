@@ -19,7 +19,11 @@ REQUESTS = [
     "/api/v1/policies/POL-99999999",
     "/api/v1/policies/POL-99999999/coverages",
     "/api/v1/policies/POL-00000001/",
+    "/api/v1/policies/POL-00000001.json",
+    "/api/v1/policies/POL-00000001/coverages.json",
+    "/api/v1/policies/POL-99999999.json",
     "/manage/health",
+    "/manage/health.json",
 ]
 # Recorded by status only: shows what the management surface exposes.
 EXPOSURE = ["/manage/env", "/manage/beans", "/manage/info", "/manage/metrics", "/swagger-ui.html"]
@@ -39,10 +43,20 @@ def mask(v, key=None):
     return f"<{jtype(v)}>" if key in VOLATILE else v
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Record a 3xx as-is so a redirect never passes for a direct response."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+OPENER = urllib.request.build_opener(NoRedirect)
+
+
 def fetch(base, path):
     req = urllib.request.Request(base + path)
     try:
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with OPENER.open(req, timeout=15) as r:
             status, ctype, raw = r.status, r.headers.get("Content-Type"), r.read().decode()
     except urllib.error.HTTPError as e:
         status, ctype, raw = e.code, e.headers.get("Content-Type"), e.read().decode()
