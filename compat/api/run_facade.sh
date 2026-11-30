@@ -5,9 +5,18 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 MODULE="${COMPAT_API_MODULE:-java-facade}"
 PORT="${COMPAT_PORT:-18080}"
+# Use the JDK the module declares (same lookup as compat/build_modules.sh).
+ver=$(grep -oPm1 '<(java\.version|maven\.compiler\.release|maven\.compiler\.source)>\K[^<]+' "$MODULE/pom.xml" 2>/dev/null || true)
+if [ -n "$ver" ]; then
+  ver=${ver#1.}
+  var="JAVA_HOME_${ver}_X64"
+  local_jdk=$(ls -d /usr/lib/jvm/java-"$ver"-openjdk-* 2>/dev/null | head -1 || true)
+  export JAVA_HOME="${!var:-${local_jdk:-${JAVA_HOME:-}}}"
+fi
 (cd "$MODULE" && mvn -B -ntp -q -DskipTests package)
 JAR=$(ls "$MODULE"/target/*.jar | grep -v original | head -1)
-START="${COMPAT_API_START:-java -jar $JAR --spring.profiles.active=local --server.port=$PORT}"
+JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
+START="${COMPAT_API_START:-$JAVA -jar $JAR --spring.profiles.active=local --server.port=$PORT}"
 $START > compat-api.log 2>&1 &
 PID=$!
 trap 'kill $PID 2>/dev/null || true' EXIT
