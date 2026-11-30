@@ -114,6 +114,7 @@ class MainTests(unittest.TestCase):
             mock.patch.object(S, "base_file", lambda p: base.get(p)),
             mock.patch.object(S, "head_file", lambda p: head.get(p)),
             mock.patch("common.allowed_ids", return_value=allowed or {}),
+            mock.patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": ""}),
         ]
         for p in patches:
             p.start()
