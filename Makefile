@@ -1,6 +1,6 @@
 .PHONY: compat compat-static compat-api compat-build test-renewal-dates
 
-compat: compat-static compat-build compat-api
+compat: compat-static compat-build compat-api test-renewal-dates
 
 compat-static:
 	python3 compat/check_schema.py
