@@ -121,8 +121,18 @@
     });
   }
 
+  let refreshSeq = 0;
+
   async function refresh() {
-    const run = await fetchLatest();
+    const seq = ++refreshSeq;
+    let run;
+    try {
+      run = await fetchLatest();
+    } catch (e) {
+      if (seq === refreshSeq) throw e;
+      return;
+    }
+    if (seq !== refreshSeq) return;
     if (run) renderRun(run); else renderEmpty();
   }
 
