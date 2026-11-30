@@ -140,8 +140,9 @@
     hideError();
     setBusy(true);
     try {
-      await runBatch();
-      await refresh();
+      const run = await runBatch();
+      refreshSeq++;
+      renderRun(run);
     } catch (e) {
       showError(e && e.message ? e.message : String(e));
     } finally {
