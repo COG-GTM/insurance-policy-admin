@@ -34,6 +34,9 @@ jobs:
       - name: Security non-regression
         if: always()
         run: python3 compat/check_security.py
+      - name: Compat script unit tests
+        if: always()
+        run: python3 -m unittest discover -s compat -t compat
 
   build-test:
     name: Build & tests
@@ -50,6 +53,13 @@ jobs:
           cache: maven
       - name: Build and test all Maven modules
         run: ./compat/build_modules.sh
+      - name: Upload JaCoCo coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: java-facade/target/site/jacoco/
+          if-no-files-found: ignore
 
   api-contract:
     name: REST API contract
