@@ -4,17 +4,22 @@ import com.acme.insurance.pas.model.Coverage;
 import com.acme.insurance.pas.model.Policy;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.sql.ResultSet;
 import java.util.List;
 
 import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest
@@ -106,13 +111,29 @@ public class PolicyRepositoryTests {
     }
 
     @Test
-    public void findByPolicyNumber_trimsPaddedCharColumns() {
-        insertPolicy("POL-T0000003", "AG9   ", "B1  ");
+    @SuppressWarnings("unchecked")
+    public void findByPolicyNumber_trimsPaddedCharColumns() throws Exception {
+        // H2 strips CHAR padding on insert, so feed DB2-style padded values through a mocked ResultSet.
+        JdbcTemplate mockJdbc = mock(JdbcTemplate.class);
+        PolicyRepository repository = new PolicyRepository();
+        ReflectionTestUtils.setField(repository, "jdbcTemplate", mockJdbc);
+        repository.findByPolicyNumber("POL-T0000003");
+        ArgumentCaptor<RowMapper> mapper = ArgumentCaptor.forClass(RowMapper.class);
+        verify(mockJdbc).query(anyString(), any(Object[].class), mapper.capture());
 
-        Policy policy = policyRepository.findByPolicyNumber("POL-T0000003");
+        ResultSet rs = mock(ResultSet.class);
+        when(rs.getString(anyString())).thenReturn("XX  ");
+        when(rs.getString("POLICY_NUMBER")).thenReturn("POL-T0000003");
+        when(rs.getString("AGENT_CODE")).thenReturn("AG9   ");
+        when(rs.getString("BRANCH_CODE")).thenReturn("B1  ");
 
+        Policy policy = (Policy) mapper.getValue().mapRow(rs, 0);
+
+        assertEquals("POL-T0000003", policy.getPolicyNumber());
         assertEquals("AG9", policy.getAgentCode());
         assertEquals("B1", policy.getBranchCode());
+        assertEquals("XX", policy.getPolicyType());
+        assertEquals("XX", policy.getUpdatedBy());
     }
 
     @Test
