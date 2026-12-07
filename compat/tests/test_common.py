@@ -27,7 +27,7 @@ class CommonTests(unittest.TestCase):
             if not env:
                 os.environ.pop("GITHUB_STEP_SUMMARY", None)
             code = common.report("Check", findings)
-        return code, [c.args[0] for c in printed.call_args_list]
+        return code, [c[0][0] for c in printed.call_args_list]
 
     def test_allowed_ids_missing_file(self):
         with mock.patch.object(common, "ALLOWED_FILE", os.path.join(self.tmp.name, "nope.json")):
