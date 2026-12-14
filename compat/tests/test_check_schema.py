@@ -112,7 +112,7 @@ class MainTests(unittest.TestCase):
 
     def test_removed_file(self):
         f = self.run_main({"sql/a.sql": BASE_SQL}, {})
-        self.assertEqual(self.ids(f), {"schema:sql/a.sql:file-removed"})
+        self.assertEqual(self.ids(f, "FAIL"), {"schema:sql/a.sql:file-removed"})
         self.assertIn("1 tables", f[0][2])
 
     def test_removed_file_without_tables_is_ignored(self):
@@ -143,7 +143,7 @@ class MainTests(unittest.TestCase):
     def test_made_not_null(self):
         head = BASE_SQL.replace("VARCHAR(6),", "VARCHAR(6) NOT NULL,")
         f = self.run_main({"sql/a.sql": BASE_SQL}, {"sql/a.sql": head})
-        self.assertEqual(self.ids(f), {"schema:ACMEINS.POLICIES.AGENT_CODE:made-not-null"})
+        self.assertEqual(self.ids(f, "FAIL"), {"schema:ACMEINS.POLICIES.AGENT_CODE:made-not-null"})
 
     def test_made_not_null_with_default_is_ok(self):
         head = BASE_SQL.replace("VARCHAR(6),", "VARCHAR(6) NOT NULL DEFAULT 'NONE',")
@@ -160,14 +160,14 @@ class MainTests(unittest.TestCase):
     def test_constraint_removed(self):
         head = BASE_SQL.replace(",\n    CONSTRAINT FK_POL_HOLDER FOREIGN KEY (POLICY_NUMBER) REFERENCES X (Y)", "")
         f = self.run_main({"sql/a.sql": BASE_SQL}, {"sql/a.sql": head})
-        self.assertEqual(self.ids(f), {"schema:ACMEINS.POLICIES:FOREIGN KEY:FK_POL_HOLDER:constraint-removed"})
+        self.assertEqual(self.ids(f, "FAIL"), {"schema:ACMEINS.POLICIES:FOREIGN KEY:FK_POL_HOLDER:constraint-removed"})
 
     def test_applied_migration_edits_fail(self):
         mig = "x/src/main/resources/db/migration/V1__init.sql"
         base = {mig: "CREATE TABLE A (B INT);", "x/db/migration/V2__b.sql": "SELECT 1;"}
         head = {mig: "CREATE TABLE A (B INT, C INT);", "x/db/migration/V2__b.sql": "SELECT 1;"}
         f = self.run_main(base, head)
-        self.assertEqual(self.ids(f), {f"schema:{mig}:applied-migration-modified"})
+        self.assertEqual(self.ids(f, "FAIL"), {f"schema:{mig}:applied-migration-modified"})
 
     def test_main_returns_report_exit_code(self):
         with mock.patch.object(cs, "files_at_base", return_value=[]):

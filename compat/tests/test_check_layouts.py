@@ -153,7 +153,7 @@ class MainTests(unittest.TestCase):
     def test_field_resized_moves_following_fields(self):
         head = BASE_CPY.replace("PIC X(02).", "PIC X(03).")
         f = self.run_main({"cobol/A.cpy": BASE_CPY}, {"cobol/A.cpy": head})
-        self.assertEqual(self.ids(f), {"layout:cobol/A.cpy:record-length", "layout:cobol/A.cpy:POL-STATUS:moved",
+        self.assertEqual(self.ids(f, "FAIL"), {"layout:cobol/A.cpy:record-length", "layout:cobol/A.cpy:POL-STATUS:moved",
                                        "layout:cobol/A.cpy:POL-PREMIUM:moved"})
         msgs = {fid: m for _, fid, m in f}
         self.assertEqual(msgs["layout:cobol/A.cpy:record-length"], "record length 30 -> 31 bytes")
@@ -167,16 +167,16 @@ class MainTests(unittest.TestCase):
 
     def test_copybook_removed(self):
         f = self.run_main({"cobol/A.CPY": BASE_CPY}, {})
-        self.assertEqual(self.ids(f), {"layout:cobol/A.CPY:removed"})
+        self.assertEqual(self.ids(f, "FAIL"), {"layout:cobol/A.CPY:removed"})
 
     def test_jcl_removed(self):
-        self.assertEqual(self.ids(self.run_main({"jcl/J.jcl": BASE_JCL}, {})), {"layout:jcl/J.jcl:removed"})
+        self.assertEqual(self.ids(self.run_main({"jcl/J.jcl": BASE_JCL}, {}), "FAIL"), {"layout:jcl/J.jcl:removed"})
 
     def test_jcl_lrecl_changed_and_dd_removed(self):
         base = BASE_JCL + "//OUT2     DD DSN=X,DCB=(LRECL=150)\n"
         head = BASE_JCL.replace("LRECL=200", "LRECL=250")
         f = self.run_main({"jcl/J.jcl": base}, {"jcl/J.jcl": head})
-        self.assertEqual(self.ids(f), {"layout:jcl/J.jcl:OUTFILE:lrecl", "layout:jcl/J.jcl:OUT2:dataset-removed"})
+        self.assertEqual(self.ids(f, "FAIL"), {"layout:jcl/J.jcl:OUTFILE:lrecl", "layout:jcl/J.jcl:OUT2:dataset-removed"})
         self.assertIn("LRECL 200 -> 250", [m for _, _, m in f])
 
     def test_main_returns_report_exit_code(self):
