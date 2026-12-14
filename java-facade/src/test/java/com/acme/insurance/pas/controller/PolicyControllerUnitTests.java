@@ -60,7 +60,9 @@ public class PolicyControllerUnitTests {
     @Test
     public void getCoverages_existingPolicy_returnsCoveragesInRepositoryOrder() {
         Coverage first = new Coverage();
+        first.setSequenceNum(2);
         Coverage second = new Coverage();
+        second.setSequenceNum(1);
         when(policyRepository.findByPolicyNumber("POL-1")).thenReturn(new Policy());
         when(policyRepository.findCoveragesByPolicyNumber("POL-1")).thenReturn(Arrays.asList(first, second));
 
