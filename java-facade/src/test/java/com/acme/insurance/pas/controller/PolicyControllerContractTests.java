@@ -32,6 +32,10 @@ public class PolicyControllerContractTests {
 
     @Test
     public void getPolicy_serializesAllFieldsWithDateAndNumberFormats() throws Exception {
+        long lastUpdatedMillis = jdbcTemplate.queryForObject(
+                "SELECT LAST_UPDATED FROM ACMEINS.POLICIES WHERE POLICY_NUMBER = 'POL-00000002'",
+                java.sql.Timestamp.class).getTime();
+
         mockMvc.perform(get("/api/v1/policies/POL-00000002"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.policyNumber", is("POL-00000002")))
@@ -51,7 +55,7 @@ public class PolicyControllerContractTests {
                 .andExpect(jsonPath("$.riskScore", is(42)))
                 .andExpect(jsonPath("$.webIndicator", is("N")))
                 .andExpect(jsonPath("$.apiFlag", is("Y")))
-                .andExpect(jsonPath("$.lastUpdated", is(instanceOf(Long.class))))
+                .andExpect(jsonPath("$.lastUpdated", is(lastUpdatedMillis)))
                 .andExpect(jsonPath("$.updatedBy", is("TNGUYEN")));
     }
 
