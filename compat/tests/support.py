@@ -1,4 +1,5 @@
 """Shared fixtures for the compat gate unit tests (stdlib only)."""
+
 import contextlib
 import io
 import os
@@ -35,7 +36,9 @@ class CompatTestCase(unittest.TestCase):
         os.environ.pop("GITHUB_STEP_SUMMARY", None)
         self.tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
-        self.patch(common, "ALLOWED_FILE", os.path.join(self.tmp, "allowed-changes.json"))
+        self.patch(
+            common, "ALLOWED_FILE", os.path.join(self.tmp, "allowed-changes.json")
+        )
 
     def patch(self, target, name, value):
         p = mock.patch.object(target, name, value)
@@ -65,9 +68,21 @@ class GitRepoTestCase(CompatTestCase):
         self.patch(common, "BASE_REF", "main")
 
     def git(self, *args):
-        cmd = ["git", "-c", "user.name=compat-test", "-c", "user.email=compat-test@example.com",
-               "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args]
-        return subprocess.run(cmd, cwd=self.root, check=True, capture_output=True, text=True).stdout
+        cmd = [
+            "git",
+            "-c",
+            "user.name=compat-test",
+            "-c",
+            "user.email=compat-test@example.com",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+            *args,
+        ]
+        return subprocess.run(
+            cmd, cwd=self.root, check=True, capture_output=True, text=True
+        ).stdout
 
     def put(self, path, text):
         full = os.path.join(self.root, path)

@@ -1,4 +1,4 @@
-import os
+import os  # noqa: I001
 import unittest
 
 from support import COMPAT_DIR, GitRepoTestCase, run_quietly
@@ -35,33 +35,69 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(strip_comments("A -- note\nB--x\n"), "A \nB\n")
 
     def test_split_top_ignores_commas_inside_parentheses(self):
-        self.assertEqual(split_top(" A DECIMAL(11,2), B CHAR(1) ,\n PRIMARY KEY (A, B) "),
-                         ["A DECIMAL(11,2)", "B CHAR(1)", "PRIMARY KEY (A, B)"])
+        self.assertEqual(
+            split_top(" A DECIMAL(11,2), B CHAR(1) ,\n PRIMARY KEY (A, B) "),
+            ["A DECIMAL(11,2)", "B CHAR(1)", "PRIMARY KEY (A, B)"],
+        )
 
     def test_parse_columns(self):
         tables, _ = parse(BASE_DDL)
         self.assertEqual(sorted(tables), ["ACMEINS.COVERAGES", "ACMEINS.POLICIES"])
         cols = tables["ACMEINS.POLICIES"]["cols"]
-        self.assertEqual(list(cols), ["POLICY_NUMBER", "POLICY_TYPE", "POLICY_STATUS",
-                                      "AGENT_CODE", "TOTAL_PREMIUM", "RENEWAL_COUNT"])
-        self.assertEqual(cols["POLICY_NUMBER"], {"type": "CHAR", "len": 12, "scale": None,
-                                                 "notnull": True, "default": False, "raw": "CHAR(12) NOT NULL"})
-        self.assertEqual((cols["TOTAL_PREMIUM"]["type"], cols["TOTAL_PREMIUM"]["len"], cols["TOTAL_PREMIUM"]["scale"]),
-                         ("DECIMAL", 11, 2))
-        self.assertTrue(cols["POLICY_STATUS"]["notnull"] and cols["POLICY_STATUS"]["default"])
+        self.assertEqual(
+            list(cols),
+            [
+                "POLICY_NUMBER",
+                "POLICY_TYPE",
+                "POLICY_STATUS",
+                "AGENT_CODE",
+                "TOTAL_PREMIUM",
+                "RENEWAL_COUNT",
+            ],
+        )
+        self.assertEqual(
+            cols["POLICY_NUMBER"],
+            {
+                "type": "CHAR",
+                "len": 12,
+                "scale": None,
+                "notnull": True,
+                "default": False,
+                "raw": "CHAR(12) NOT NULL",
+            },
+        )
+        self.assertEqual(
+            (
+                cols["TOTAL_PREMIUM"]["type"],
+                cols["TOTAL_PREMIUM"]["len"],
+                cols["TOTAL_PREMIUM"]["scale"],
+            ),
+            ("DECIMAL", 11, 2),
+        )
+        self.assertTrue(
+            cols["POLICY_STATUS"]["notnull"] and cols["POLICY_STATUS"]["default"]
+        )
         self.assertFalse(cols["AGENT_CODE"]["notnull"])
         self.assertIsNone(cols["RENEWAL_COUNT"]["len"])
 
     def test_parse_named_constraints_and_sequences(self):
         tables, seqs = parse(BASE_DDL)
-        self.assertEqual(tables["ACMEINS.POLICIES"]["constraints"], {"PRIMARY KEY:PK_POLICIES"})
-        self.assertEqual(tables["ACMEINS.COVERAGES"]["constraints"], {"FOREIGN KEY:FK_COV_POLICY"})
+        self.assertEqual(
+            tables["ACMEINS.POLICIES"]["constraints"], {"PRIMARY KEY:PK_POLICIES"}
+        )
+        self.assertEqual(
+            tables["ACMEINS.COVERAGES"]["constraints"], {"FOREIGN KEY:FK_COV_POLICY"}
+        )
         self.assertNotIn("CONSTRAINT", tables["ACMEINS.COVERAGES"]["cols"])
-        self.assertEqual(seqs, {"ACMEINS.POLICY_SEQ": "START WITH 1000000 INCREMENT BY 1"})
+        self.assertEqual(
+            seqs, {"ACMEINS.POLICY_SEQ": "START WITH 1000000 INCREMENT BY 1"}
+        )
 
     def test_parse_is_case_insensitive_and_handles_if_not_exists(self):
-        tables, seqs = parse("create table if not exists acmeins.t (id integer not null);\n"
-                             "create sequence acmeins.s start with 5;")
+        tables, seqs = parse(
+            "create table if not exists acmeins.t (id integer not null);\n"
+            "create sequence acmeins.s start with 5;"
+        )
         self.assertEqual(tables["ACMEINS.T"]["cols"]["ID"]["type"], "INTEGER")
         self.assertTrue(tables["ACMEINS.T"]["cols"]["ID"]["notnull"])
         self.assertEqual(seqs, {"ACMEINS.S": "START WITH 5"})
@@ -74,14 +110,22 @@ class ParseTests(unittest.TestCase):
         root = os.path.dirname(COMPAT_DIR)
         with open(os.path.join(root, "sql", "ddl", "create-tables.sql")) as fh:
             db2, _ = parse(fh.read())
-        with open(os.path.join(root, "java-facade", "src", "main", "resources", "schema.sql")) as fh:
+        with open(
+            os.path.join(root, "java-facade", "src", "main", "resources", "schema.sql")
+        ) as fh:
             h2, _ = parse(fh.read())
         for table in ("ACMEINS.POLICIES", "ACMEINS.COVERAGES"):
             self.assertEqual(list(db2[table]["cols"]), list(h2[table]["cols"]), table)
             for name, c in db2[table]["cols"].items():
-                self.assertEqual((c["type"], c["len"], c["scale"]),
-                                 (h2[table]["cols"][name]["type"], h2[table]["cols"][name]["len"],
-                                  h2[table]["cols"][name]["scale"]), f"{table}.{name}")
+                self.assertEqual(
+                    (c["type"], c["len"], c["scale"]),
+                    (
+                        h2[table]["cols"][name]["type"],
+                        h2[table]["cols"][name]["len"],
+                        h2[table]["cols"][name]["scale"],
+                    ),
+                    f"{table}.{name}",
+                )
 
 
 class NarrowedTests(unittest.TestCase):
@@ -133,27 +177,47 @@ class SchemaCheckTests(GitRepoTestCase):
         self.assertIn("no compatibility-relevant changes found", out)
 
     def test_nullable_column_added_is_a_note(self):
-        code, out = self.run_check(BASE_DDL.replace("    RENEWAL_COUNT", "    RISK_SCORE SMALLINT,\n    RENEWAL_COUNT"))
+        code, out = self.run_check(
+            BASE_DDL.replace(
+                "    RENEWAL_COUNT", "    RISK_SCORE SMALLINT,\n    RENEWAL_COUNT"
+            )
+        )
         self.assertEqual(code, 0)
         self.assertIn("NOTE      schema:ACMEINS.POLICIES.RISK_SCORE:column-added", out)
 
     def test_new_not_null_column_with_default_is_a_note(self):
-        code, out = self.run_check(BASE_DDL.replace("    RENEWAL_COUNT", "    API_FLAG CHAR(1) NOT NULL DEFAULT 'N',\n    RENEWAL_COUNT"))
+        code, out = self.run_check(
+            BASE_DDL.replace(
+                "    RENEWAL_COUNT",
+                "    API_FLAG CHAR(1) NOT NULL DEFAULT 'N',\n    RENEWAL_COUNT",
+            )
+        )
         self.assertEqual(code, 0)
         self.assertIn("schema:ACMEINS.POLICIES.API_FLAG:column-added", out)
 
     def test_new_required_column_fails(self):
-        code, out = self.run_check(BASE_DDL.replace("    RENEWAL_COUNT", "    API_FLAG CHAR(1) NOT NULL,\n    RENEWAL_COUNT"))
+        code, out = self.run_check(
+            BASE_DDL.replace(
+                "    RENEWAL_COUNT", "    API_FLAG CHAR(1) NOT NULL,\n    RENEWAL_COUNT"
+            )
+        )
         self.assertEqual(code, 1)
-        self.assertIn("FAIL      schema:ACMEINS.POLICIES.API_FLAG:new-required-column", out)
+        self.assertIn(
+            "FAIL      schema:ACMEINS.POLICIES.API_FLAG:new-required-column", out
+        )
 
     def test_dropped_column_fails(self):
-        code, out = self.run_check(BASE_DDL.replace("    AGENT_CODE      CHAR(6),\n", ""))
+        code, out = self.run_check(
+            BASE_DDL.replace("    AGENT_CODE      CHAR(6),\n", "")
+        )
         self.assertEqual(code, 1)
         self.assertIn("schema:ACMEINS.POLICIES.AGENT_CODE:column-dropped", out)
 
     def test_dropped_table_fails(self):
-        ddl = BASE_DDL[:BASE_DDL.index("CREATE TABLE ACMEINS.COVERAGES")] + BASE_DDL[BASE_DDL.index("CREATE SEQUENCE"):]
+        ddl = (
+            BASE_DDL[: BASE_DDL.index("CREATE TABLE ACMEINS.COVERAGES")]
+            + BASE_DDL[BASE_DDL.index("CREATE SEQUENCE") :]
+        )
         code, out = self.run_check(ddl)
         self.assertEqual(code, 1)
         self.assertIn("schema:ACMEINS.COVERAGES:table-dropped", out)
@@ -162,68 +226,106 @@ class SchemaCheckTests(GitRepoTestCase):
     def test_narrowed_column_fails_with_before_and_after(self):
         code, out = self.run_check(BASE_DDL.replace("CHAR(6),", "CHAR(4),"))
         self.assertEqual(code, 1)
-        self.assertIn("schema:ACMEINS.POLICIES.AGENT_CODE:type-narrowed: CHAR(6) -> CHAR(4)", out)
+        self.assertIn(
+            "schema:ACMEINS.POLICIES.AGENT_CODE:type-narrowed: CHAR(6) -> CHAR(4)", out
+        )
 
     def test_integer_widening_passes(self):
-        code, out = self.run_check(BASE_DDL.replace("SEQUENCE_NUM    SMALLINT", "SEQUENCE_NUM    BIGINT"))
+        code, out = self.run_check(
+            BASE_DDL.replace("SEQUENCE_NUM    SMALLINT", "SEQUENCE_NUM    BIGINT")
+        )
         self.assertEqual(code, 0)
         self.assertNotIn("SEQUENCE_NUM", out)
 
     def test_type_change_is_reported_as_type_changed(self):
-        code, out = self.run_check(BASE_DDL.replace("RENEWAL_COUNT   SMALLINT", "RENEWAL_COUNT   DECIMAL(5,0)"))
+        code, out = self.run_check(
+            BASE_DDL.replace("RENEWAL_COUNT   SMALLINT", "RENEWAL_COUNT   DECIMAL(5,0)")
+        )
         self.assertEqual(code, 1)
         self.assertIn("schema:ACMEINS.POLICIES.RENEWAL_COUNT:type-changed", out)
 
     def test_making_column_not_null_without_default_fails(self):
-        code, out = self.run_check(BASE_DDL.replace("AGENT_CODE      CHAR(6),", "AGENT_CODE      CHAR(6) NOT NULL,"))
+        code, out = self.run_check(
+            BASE_DDL.replace(
+                "AGENT_CODE      CHAR(6),", "AGENT_CODE      CHAR(6) NOT NULL,"
+            )
+        )
         self.assertEqual(code, 1)
         self.assertIn("schema:ACMEINS.POLICIES.AGENT_CODE:made-not-null", out)
 
     def test_making_column_not_null_with_default_passes(self):
-        code, _ = self.run_check(BASE_DDL.replace("AGENT_CODE      CHAR(6),", "AGENT_CODE      CHAR(6) NOT NULL DEFAULT 'NONE',"))
+        code, _ = self.run_check(
+            BASE_DDL.replace(
+                "AGENT_CODE      CHAR(6),",
+                "AGENT_CODE      CHAR(6) NOT NULL DEFAULT 'NONE',",
+            )
+        )
         self.assertEqual(code, 0)
 
     def test_removed_constraint_fails(self):
-        code, out = self.run_check(BASE_DDL.replace(",\n    CONSTRAINT PK_POLICIES PRIMARY KEY (POLICY_NUMBER)", ""))
+        code, out = self.run_check(
+            BASE_DDL.replace(
+                ",\n    CONSTRAINT PK_POLICIES PRIMARY KEY (POLICY_NUMBER)", ""
+            )
+        )
         self.assertEqual(code, 1)
-        self.assertIn("schema:ACMEINS.POLICIES:PRIMARY KEY:PK_POLICIES:constraint-removed", out)
+        self.assertIn(
+            "schema:ACMEINS.POLICIES:PRIMARY KEY:PK_POLICIES:constraint-removed", out
+        )
 
     def test_sequence_changes_fail(self):
-        code, out = self.run_check(BASE_DDL.replace("INCREMENT BY 1", "INCREMENT BY 10"))
+        code, out = self.run_check(
+            BASE_DDL.replace("INCREMENT BY 1", "INCREMENT BY 10")
+        )
         self.assertEqual(code, 1)
         self.assertIn("schema:ACMEINS.POLICY_SEQ:sequence-changed", out)
 
     def test_sequence_dropped_fails(self):
-        code, out = self.run_check(BASE_DDL[:BASE_DDL.index("CREATE SEQUENCE")])
+        code, out = self.run_check(BASE_DDL[: BASE_DDL.index("CREATE SEQUENCE")])
         self.assertEqual(code, 1)
         self.assertIn("schema:ACMEINS.POLICY_SEQ:sequence-dropped", out)
 
     def test_removed_schema_file_fails(self):
         code, out = self.run_check(removed=True)
         self.assertEqual(code, 1)
-        self.assertIn(f"schema:{self.PATH}:file-removed: {self.PATH} removed (2 tables)", out)
+        self.assertIn(
+            f"schema:{self.PATH}:file-removed: {self.PATH} removed (2 tables)", out
+        )
 
     def test_non_schema_sql_files_are_ignored(self):
-        code, out = self.run_check(BASE_DDL, extra_base={"scripts/report.sql": "CREATE TABLE X (A CHAR(5));"},
-                                   extra_head={"scripts/report.sql": "CREATE TABLE X (A CHAR(1));"})
+        code, out = self.run_check(
+            BASE_DDL,
+            extra_base={"scripts/report.sql": "CREATE TABLE X (A CHAR(5));"},
+            extra_head={"scripts/report.sql": "CREATE TABLE X (A CHAR(1));"},
+        )
         self.assertEqual(code, 0)
         self.assertNotIn("scripts/report.sql", out)
 
     def test_spring_schema_sql_is_checked(self):
         path = "svc/src/main/resources/schema.sql"
-        code, out = self.run_check(BASE_DDL, extra_base={path: "CREATE TABLE T (A CHAR(5));"},
-                                   extra_head={path: "CREATE TABLE T (A CHAR(1));"})
+        code, out = self.run_check(
+            BASE_DDL,
+            extra_base={path: "CREATE TABLE T (A CHAR(5));"},
+            extra_head={path: "CREATE TABLE T (A CHAR(1));"},
+        )
         self.assertEqual(code, 1)
         self.assertIn("schema:T.A:type-narrowed", out)
 
     def test_editing_applied_flyway_migration_fails(self):
         mig = "svc/src/main/resources/db/migration/V1__init.sql"
-        code, out = self.run_check(BASE_DDL, extra_base={mig: "SELECT 1;"}, extra_head={mig: "SELECT 2;"})
+        code, out = self.run_check(
+            BASE_DDL, extra_base={mig: "SELECT 1;"}, extra_head={mig: "SELECT 2;"}
+        )
         self.assertEqual(code, 1)
         self.assertIn(f"schema:{mig}:applied-migration-modified", out)
 
     def test_adding_new_flyway_migration_passes(self):
-        code, _ = self.run_check(BASE_DDL, extra_head={"svc/src/main/resources/db/migration/V2__more.sql": "SELECT 1;"})
+        code, _ = self.run_check(
+            BASE_DDL,
+            extra_head={
+                "svc/src/main/resources/db/migration/V2__more.sql": "SELECT 1;"
+            },
+        )
         self.assertEqual(code, 0)
 
 

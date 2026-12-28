@@ -1,4 +1,4 @@
-import json
+import json  # noqa: I001
 import os
 import unittest
 
@@ -14,7 +14,9 @@ class ReportTests(CompatTestCase):
         self.assertIn("no compatibility-relevant changes found", out)
 
     def test_notes_only_pass(self):
-        code, out = run_quietly(common.report, "Demo check", [("NOTE", "x:added", "additive")])
+        code, out = run_quietly(
+            common.report, "Demo check", [("NOTE", "x:added", "additive")]
+        )
         self.assertEqual(code, 0)
         self.assertIn("== Demo check: PASS", out)
         self.assertIn("NOTE      x:added: additive", out)
@@ -27,15 +29,33 @@ class ReportTests(CompatTestCase):
         self.assertIn("FAIL      x:removed: gone", out)
 
     def test_allowed_fail_is_downgraded_to_approved(self):
-        self.write_file("allowed-changes.json", json.dumps(
-            {"allowed": [{"id": "x:removed", "ticket": "AB-524", "reason": "consumers migrated"}]}))
-        code, out = run_quietly(common.report, "Demo check", [("FAIL", "x:removed", "gone")])
+        self.write_file(
+            "allowed-changes.json",
+            json.dumps(
+                {
+                    "allowed": [
+                        {
+                            "id": "x:removed",
+                            "ticket": "AB-524",
+                            "reason": "consumers migrated",
+                        }
+                    ]
+                }
+            ),
+        )
+        code, out = run_quietly(
+            common.report, "Demo check", [("FAIL", "x:removed", "gone")]
+        )
         self.assertEqual(code, 0)
         self.assertIn("== Demo check: PASS", out)
-        self.assertIn("APPROVED  x:removed: gone (ticket AB-524: consumers migrated)", out)
+        self.assertIn(
+            "APPROVED  x:removed: gone (ticket AB-524: consumers migrated)", out
+        )
 
     def test_allow_list_only_covers_listed_ids(self):
-        self.write_file("allowed-changes.json", json.dumps({"allowed": [{"id": "x:removed"}]}))
+        self.write_file(
+            "allowed-changes.json", json.dumps({"allowed": [{"id": "x:removed"}]})
+        )
         findings = [("FAIL", "x:removed", "gone"), ("FAIL", "y:removed", "also gone")]
         code, out = run_quietly(common.report, "Demo check", findings)
         self.assertEqual(code, 1)
@@ -50,7 +70,9 @@ class ReportTests(CompatTestCase):
         with open(summary) as fh:
             text = fh.read()
         self.assertIn("### Demo check: FAIL\n- `FAIL      x:removed: gone`\n", text)
-        self.assertIn("### Other check: PASS\n- `no compatibility-relevant changes found`\n", text)
+        self.assertIn(
+            "### Other check: PASS\n- `no compatibility-relevant changes found`\n", text
+        )
 
 
 class AllowedIdsTests(CompatTestCase):
@@ -77,7 +99,9 @@ class AllowedIdsTests(CompatTestCase):
 class GitHelperTests(GitRepoTestCase):
     def setUp(self):
         super().setUp()
-        self.commit_base({"sql/a.sql": "base a\n", "sql/b.sql": "base b\n", "README.md": "readme\n"})
+        self.commit_base(
+            {"sql/a.sql": "base a\n", "sql/b.sql": "base b\n", "README.md": "readme\n"}
+        )
 
     def test_base_and_head_file_contents(self):
         self.commit_head({"sql/a.sql": "head a\n"}, removed=["sql/b.sql"])
@@ -97,8 +121,12 @@ class GitHelperTests(GitRepoTestCase):
 
     def test_file_listings_filter_by_prefix(self):
         self.commit_head({"sql/c.sql": "c\n"}, removed=["sql/b.sql"])
-        self.assertEqual(sorted(common.files_at_base("sql/")), ["sql/a.sql", "sql/b.sql"])
-        self.assertEqual(sorted(common.files_at_head("sql/")), ["sql/a.sql", "sql/c.sql"])
+        self.assertEqual(
+            sorted(common.files_at_base("sql/")), ["sql/a.sql", "sql/b.sql"]
+        )
+        self.assertEqual(
+            sorted(common.files_at_head("sql/")), ["sql/a.sql", "sql/c.sql"]
+        )
         self.assertIn("README.md", common.files_at_head())
 
 
