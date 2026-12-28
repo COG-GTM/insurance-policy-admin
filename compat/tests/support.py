@@ -27,13 +27,19 @@ def run_quietly(fn, *args):
 
 
 class CompatTestCase(unittest.TestCase):
-    """Keeps GITHUB_STEP_SUMMARY and the real allow-list out of the tests."""
+    """Keeps GIT_* overrides, step summaries, auth headers and the real
+    allow-list out of the tests."""
 
     def setUp(self):
         env = mock.patch.dict(os.environ)
         env.start()
         self.addCleanup(env.stop)
-        os.environ.pop("GITHUB_STEP_SUMMARY", None)
+        for key in list(os.environ):
+            if key.startswith("GIT_") or key in (
+                "GITHUB_STEP_SUMMARY",
+                "COMPAT_AUTH_HEADER",
+            ):
+                del os.environ[key]
         self.tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.patch(
