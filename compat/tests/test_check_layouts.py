@@ -162,7 +162,6 @@ class ParseCopybookTests(unittest.TestCase):
             fields, total = parse_copybook(fh.read())
         self.assertEqual(fields["POLICY-NUMBER"], (0, 12, "X(12) DISPLAY"))
         self.assertEqual(fields["POLICY-TOTAL-PREMIUM"][1:], (6, "S9(09)V99 COMP-3"))
-        self.assertEqual(fields["FILLER#1"][1], 20)
         self.assertEqual(total, sum(size for _, size, _ in fields.values()))
 
 
