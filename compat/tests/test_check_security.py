@@ -16,7 +16,7 @@ H2_CONSOLE = "spring.h2.console" + ".enabled=true"
 FTP_STEP = "//XFER EXEC PGM=" + "FTP"
 FTP_URL = "url=" + "ftp:" + "//feeds.acme.local/out"
 PII = "private String " + "ssn" + "Last4;"
-HARDCODED_SECRET = "security:hardcoded-" + "secret"
+HARDCODED_RULE = "security:hardcoded-" + "secret"
 
 
 class SecurityCheckTests(GitRepoTestCase):
@@ -39,7 +39,7 @@ class SecurityCheckTests(GitRepoTestCase):
     def test_hardcoded_secret_fails_in_production_config(self):
         code, out = self.run_check({"app/src/main/resources/application.properties": SECRET + "\n"})
         self.assertEqual(code, 1)
-        self.assertIn(f"{HARDCODED_SECRET}:app/src/main/resources/application.properties", out)
+        self.assertIn(f"{HARDCODED_RULE}:app/src/main/resources/application.properties", out)
 
     def test_hardcoded_secret_allowed_in_tests_and_local_profile(self):
         code, out = self.run_check({
@@ -104,7 +104,7 @@ class SecurityCheckTests(GitRepoTestCase):
     def test_finding_message_is_trimmed_offending_line(self):
         code, out = self.run_check({"app/a.properties": "   " + SECRET + "   \n"})
         self.assertEqual(code, 1)
-        self.assertIn(f"{HARDCODED_SECRET}:app/a.properties: {SECRET}\n", out)
+        self.assertIn(f"{HARDCODED_RULE}:app/a.properties: {SECRET}\n", out)
 
     def test_allow_list_approves_a_finding(self):
         self.write_file("allowed-changes.json",
