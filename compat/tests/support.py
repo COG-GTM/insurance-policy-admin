@@ -27,7 +27,7 @@ def run_quietly(fn, *args):
 
 
 class CompatTestCase(unittest.TestCase):
-    """Keeps GIT_* overrides, step summaries, auth headers and the real
+    """Keeps GIT_* overrides, proxies, step summaries, auth headers and the real
     allow-list out of the tests."""
 
     def setUp(self):
