@@ -236,8 +236,9 @@ class MainTests(CompatTestCase):
         self.assertIn(f"recorded 2 responses to {path}", out)
         with open(path) as fh:
             text = fh.read()
-        self.assertEqual(json.loads(text), self.SNAPSHOT)
-        self.assertTrue(text.endswith("}\n"))
+        self.assertEqual(
+            text, json.dumps(self.SNAPSHOT, indent=2, sort_keys=True) + "\n"
+        )
 
 
 class DefaultEndpointsTests(unittest.TestCase):
