@@ -35,9 +35,10 @@ class CompatTestCase(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         for key in list(os.environ):
-            if key.startswith("GIT_") or key in (
-                "GITHUB_STEP_SUMMARY",
-                "COMPAT_AUTH_HEADER",
+            if (
+                key.startswith("GIT_")
+                or key.lower().endswith("_proxy")
+                or key in ("GITHUB_STEP_SUMMARY", "COMPAT_AUTH_HEADER")
             ):
                 del os.environ[key]
         self.tmp = tempfile.mkdtemp()
