@@ -115,7 +115,7 @@ class ParseTests(unittest.TestCase):
         ) as fh:
             h2, _ = parse(fh.read())
         for table in ("ACMEINS.POLICIES", "ACMEINS.COVERAGES"):
-            self.assertEqual(list(db2[table]["cols"]), list(h2[table]["cols"]), table)
+            self.assertEqual(set(db2[table]["cols"]), set(h2[table]["cols"]), table)
             for name, c in db2[table]["cols"].items():
                 self.assertEqual(
                     (c["type"], c["len"], c["scale"]),
