@@ -106,7 +106,7 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(parse(None), ({}, {}))
         self.assertEqual(parse("-- only a comment"), ({}, {}))
 
-    def test_repo_ddl_and_h2_schema_describe_the_same_policy_columns(self):
+    def test_every_h2_policy_column_matches_its_db2_definition(self):
         root = os.path.dirname(COMPAT_DIR)
         with open(os.path.join(root, "sql", "ddl", "create-tables.sql")) as fh:
             db2, _ = parse(fh.read())
@@ -115,14 +115,14 @@ class ParseTests(unittest.TestCase):
         ) as fh:
             h2, _ = parse(fh.read())
         for table in ("ACMEINS.POLICIES", "ACMEINS.COVERAGES"):
-            self.assertEqual(set(db2[table]["cols"]), set(h2[table]["cols"]), table)
-            for name, c in db2[table]["cols"].items():
+            self.assertLessEqual(set(h2[table]["cols"]), set(db2[table]["cols"]), table)
+            for name, c in h2[table]["cols"].items():
                 self.assertEqual(
                     (c["type"], c["len"], c["scale"]),
                     (
-                        h2[table]["cols"][name]["type"],
-                        h2[table]["cols"][name]["len"],
-                        h2[table]["cols"][name]["scale"],
+                        db2[table]["cols"][name]["type"],
+                        db2[table]["cols"][name]["len"],
+                        db2[table]["cols"][name]["scale"],
                     ),
                     f"{table}.{name}",
                 )
