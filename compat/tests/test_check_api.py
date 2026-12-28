@@ -239,21 +239,21 @@ class MainTests(CompatTestCase):
         self.assertEqual(json.loads(text), self.SNAPSHOT)
         self.assertTrue(text.endswith("}\n"))
 
-    def test_default_endpoints_cover_policy_and_coverages_for_each_policy(self):
+
+class DefaultEndpointsTests(unittest.TestCase):
+    def test_endpoints_and_snapshot_cover_policy_and_coverages_for_each_policy(self):
+        expected = sorted(
+            p
+            for n in check_api.POLICIES
+            for p in (f"/api/v1/policies/{n}", f"/api/v1/policies/{n}/coverages")
+        )
+        self.assertEqual(sorted(check_api.ENDPOINTS), expected)
         with open(
             os.path.join(
                 os.path.dirname(check_api.__file__), "snapshots", "policies-v1.json"
             )
         ) as fh:
-            recorded = json.load(fh)
-        self.assertEqual(
-            sorted(recorded),
-            sorted(
-                p
-                for n in check_api.POLICIES
-                for p in (f"/api/v1/policies/{n}", f"/api/v1/policies/{n}/coverages")
-            ),
-        )
+            self.assertEqual(sorted(json.load(fh)), expected)
 
 
 if __name__ == "__main__":
