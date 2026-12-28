@@ -125,8 +125,8 @@ class SecurityCheckTests(GitRepoTestCase):
 
     def test_only_added_lines_are_scanned(self):
         code, out = self.run_check(
-            {"app/application.properties": "server.port=8080\n"},
-            base={"app/application.properties": SECRET + "\nserver.port=80\n"},
+            {"app/application.properties": SECRET + "\nserver.port=8080\n"},
+            base={"app/application.properties": SECRET + "\n"},
         )
         self.assertEqual(code, 0)
         self.assertNotIn("hardcoded-secret", out)
