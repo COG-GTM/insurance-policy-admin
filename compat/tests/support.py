@@ -78,6 +78,8 @@ class GitRepoTestCase(CompatTestCase):
         cmd = [
             "git",
             "-c",
+            "core.excludesFile=/dev/null",
+            "-c",
             "user.name=compat-test",
             "-c",
             "user.email=compat-test@example.com",
